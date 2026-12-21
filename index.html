@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SUBSCRIPTION</title>
+<meta name="description" content="SUBSCRIPTION: track subscription spending, usage, cost per hour and renewals.">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b171e" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SUBSCRIPTION">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<style>
+@font-face{font-family:Overpass;font-weight:400;font-display:swap;src:url(fonts/overpass-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Overpass;font-weight:500;font-display:swap;src:url(fonts/overpass-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:Overpass;font-weight:600;font-display:swap;src:url(fonts/overpass-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Overpass;font-weight:800;font-display:swap;src:url(fonts/overpass-latin-800-normal.woff2) format("woff2")}
+</style>
+<style>
+:root{color-scheme:light dark;--bg:var(--ld0);--card:var(--ld1);--ink:var(--ld2);--mute:var(--ld3);--line:var(--ld4);--acc:var(--ld5);--sea:var(--ld6);--brown:var(--ld7);--good:var(--ld8);--deep:#13242e;--r:18px}
+:root{--ld0:#f6f5f1;--ld1:#fff;--ld2:#13242e;--ld3:#5b6a71;--ld4:#e3e0d8;--ld5:#d6127e;--ld6:#bfe3ee;--ld7:#a8551b;--ld8:#1d7a4b;--ld9:#22677e}@media (prefers-color-scheme:dark){:root{--ld0:#0b171e;--ld1:#12232b;--ld2:#e6edef;--ld3:#9aaeb6;--ld4:#203842;--ld5:#ff5aac;--ld6:#1c4555;--ld7:#e39a60;--ld8:#5ed49b;--ld9:#8fd0e4}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);background:var(--bg);color:var(--ink);font:16px/1.55 Overpass,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3{line-height:1.08;margin:0;font-weight:800}h2{font-size:clamp(24px,4vw,32px)}h3{font-size:18px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 16px;background:var(--line);font-weight:600}
+button.pri{background:var(--acc);color:#fff}button.ghost{background:transparent;border:1px solid var(--line)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,select,textarea{font-size:16px;min-height:44px;width:100%;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+label{display:grid;gap:4px;font-size:14px;color:var(--mute);font-weight:600}
+a{color:var(--acc)}
+pre,.scroll{overflow-x:auto}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.mute{color:var(--mute)}.small{font-size:13px}
+.chip{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;background:var(--line)}
+.chip.active{background:color-mix(in srgb,var(--good) 18%,transparent);color:var(--good)}.chip.paused{background:color-mix(in srgb,var(--brown) 18%,transparent);color:var(--brown)}.chip.cancelled{background:var(--line);color:var(--mute)}.chip.trial{background:var(--sea)}
+.grid{display:grid;gap:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:16px;min-height:64px}
+.brand{font-weight:800;letter-spacing:.02em;font-size:18px;display:flex;align-items:center;gap:8px}
+.brand i{width:22px;height:22px;border-radius:7px;background:var(--acc);display:inline-block;position:relative}
+.brand i::after{content:"";position:absolute;inset:6px;border-radius:50%;border:3px solid #fff}
+nav.tabs{display:flex;gap:4px;margin-left:auto}
+nav.tabs a{text-decoration:none;color:var(--mute);font-weight:600;padding:10px 14px;border-radius:12px;display:flex;align-items:center;gap:6px;min-height:44px}
+nav.tabs a[aria-current=page]{color:var(--ink);background:var(--line)}
+nav.tabs svg{width:20px;height:20px}
+#gear{background:transparent;padding:0 10px}
+@media(max-width:1100px){#brandtag{display:none}nav.tabs a{padding:10px 10px}}@media(min-width:761px) and (max-width:900px){nav.tabs{gap:0}nav.tabs a{font-size:15px;padding:10px 8px}}
+@media(max-width:760px){nav.tabs{position:fixed;bottom:0;left:0;right:0;margin:0;background:var(--card);border-top:1px solid var(--line);justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:30}
+nav.tabs a{flex-direction:column;gap:2px;font-size:11px;padding:6px 4px}#brandtag{display:none}header .wrap{justify-content:space-between}}
+#status{font-size:13px;text-align:center;padding:6px;background:var(--sea);color:var(--ink)}
+#status:empty{display:none}
+</style>
+<header>
+  <div class="wrap">
+    <div class="brand"><i></i>SUBSCRIPTION <span class="mute small" id="brandtag" style="font-weight:500">All your subscriptions. One smart place.</span></div>
+    <nav class="tabs" id="tabs"></nav>
+    <button id="gear" aria-label="Settings" title="Settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  </div>
+  <div id="status"></div>
+</header>
+
+<style>
+.hero{background:var(--deep);color:#e9f1f3}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:28px;padding-top:32px;padding-bottom:32px;align-items:end}
+.hero .big{font-size:clamp(40px,7vw,64px);font-weight:800;line-height:1}
+.hero .lbl{color:#9fc0cb;font-size:14px;font-weight:600}
+.hero .row{display:flex;flex-wrap:wrap;gap:24px;margin-top:18px}
+.hero .row b{display:block;font-size:22px}
+.spark{display:flex;align-items:flex-end;gap:6px;height:170px}
+.spark div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%;font-size:11px;color:#9fc0cb}
+.spark span{display:block;width:100%;border-radius:6px 6px 2px 2px;background:#bfe3ee;min-height:2px}
+.spark .fut span{background:repeating-linear-gradient(135deg,#bfe3ee55 0 4px,#bfe3ee22 4px 8px);outline:1px dashed #bfe3ee88}
+.spark .now span{background:#d6127e}
+@media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.spark{height:120px}}
+</style>
+<section class="hero" id="hero" hidden>
+  <div class="wrap">
+    <div>
+      <div class="lbl">Spending on subscriptions this month</div>
+      <div class="big" id="hMonthly">—</div>
+      <div class="row">
+        <div><span class="lbl">Per year</span><b id="hYear">—</b></div>
+        <div><span class="lbl">Active</span><b id="hActive">—</b></div>
+        <div><span class="lbl">Could save / month</span><b id="hSave" style="color:#ff7fc0">—</b></div>
+      </div>
+    </div>
+    <div>
+      <div class="lbl" style="margin-bottom:8px">Monthly spending — past 6 months and next 5 (hatched = upcoming)</div>
+      <div class="spark" id="spark"></div>
+    </div>
+  </div>
+</section>
+
+<main class="wrap" id="view" style="padding-top:24px;padding-bottom:40px"></main>
+
+<style>
+.ov{position:fixed;inset:0;background:#0009;z-index:50;display:grid;place-items:center;padding:16px}
+.ov[hidden]{display:none}
+.sheet{background:var(--bg);border-radius:22px;max-width:640px;width:100%;max-height:92vh;overflow:auto;padding:24px;box-shadow:0 20px 60px #0006}
+.sheet header{all:unset;display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:12px}
+.f2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:520px){.f2{grid-template-columns:minmax(0,1fr)}}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--deep);color:#fff;padding:10px 18px;border-radius:12px;z-index:60;font-size:14px}
+#toast:empty{display:none}
+</style>
+<style>
+.src{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:1px 9px;border-radius:99px;white-space:nowrap}
+.src::before{content:"";width:9px;height:9px;border-radius:2px}
+.src.mn{color:var(--ld9);background:color-mix(in srgb,#3f8aa3 14%,transparent)}.src.mn::before{background:#3f8aa3}
+.src.st{color:var(--brown);background:color-mix(in srgb,var(--brown) 14%,transparent)}.src.st::before{background:repeating-linear-gradient(135deg,var(--brown) 0 2px,transparent 2px 4px);outline:1px solid var(--brown)}
+.mnb{background:#3f8aa3}.stb{background:repeating-linear-gradient(135deg,var(--brown) 0 3px,color-mix(in srgb,var(--brown) 45%,transparent) 3px 6px)}
+.vb{display:flex;gap:3px;border-bottom:1px solid var(--line)}
+.vb>div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;border-radius:4px 4px 0 0;overflow:hidden}
+.vb>div.nd{background:repeating-linear-gradient(0deg,transparent 0 6px,color-mix(in srgb,var(--line) 70%,transparent) 6px 7px)}
+.vb i{display:block}.vbl{display:flex;gap:3px;font-size:11px;color:var(--mute);margin-top:4px}.vbl span{flex:1;text-align:center;white-space:nowrap;overflow:visible}
+.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}.kv span{display:block;font-size:12px;color:var(--mute)}.kv b{font-size:17px}
+.chip.lowv{background:color-mix(in srgb,var(--acc) 15%,transparent);color:var(--acc)}
+.ins .warn{border-color:var(--brown)}
+.ql{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,.8fr) auto;gap:10px;align-items:end;margin-top:10px}
+@media(max-width:640px){.ql{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ql label:first-child{grid-column:1/-1}}
+.cal .d input{min-height:34px;padding:4px;margin-top:4px;text-align:center;border-radius:8px}
+.cal .d .src{margin-top:4px}
+.rk{min-width:520px}
+nav.tabs svg{display:none}@media(max-width:760px){nav.tabs svg{display:block}}
+</style>
+<div class="ov" id="formOv" hidden>
+  <form class="sheet" id="subForm" novalidate>
+    <header><h3 id="formTitle">Add subscription</h3><button type="button" class="ghost" data-close>Close</button></header>
+    <div class="f2">
+      <label>Subscription name *<input id="f_name" required placeholder="Netflix Standard"></label>
+      <label>Company or service<input id="f_company" placeholder="Netflix"></label>
+      <label>Price *<input id="f_price" type="number" min="0" step="0.01" inputmode="decimal" required></label>
+      <label>Currency<select id="f_currency"></select></label>
+      <label>Billing frequency<select id="f_freq"><option value="monthly">Monthly</option><option value="yearly">Yearly</option><option value="quarterly">Every 3 months</option><option value="weekly">Weekly</option></select></label>
+      <label>Status<select id="f_status"><option value="active">Active</option><option value="trial">Free trial</option><option value="paused">Paused</option><option value="cancelled">Cancelled</option></select></label>
+      <label>Next payment date *<input id="f_next" type="date" required></label>
+      <label>Start date<input id="f_start" type="date"></label>
+      <label>Expiration date (if any)<input id="f_expires" type="date"></label>
+      <label>Category<select id="f_category"></select></label>
+      <label>Associated app<input id="f_app" list="appList" placeholder="Netflix"></label>
+      <label>Reminder days before renewal<input id="f_rem" placeholder="Default (from settings)" inputmode="numeric"></label>
+    </div>
+    <datalist id="appList"></datalist>
+    <label style="margin-top:12px">Manage / cancel page (https link)<input id="f_url" type="url" placeholder="https://apps.apple.com/account/subscriptions"></label>
+    <label style="margin-top:12px">Notes<textarea id="f_notes" rows="2"></textarea></label>
+    <p class="small mute" id="formErr" style="color:var(--acc)"></p>
+    <div class="acts"><button class="pri" type="submit">Save subscription</button><button type="button" class="ghost" data-close>Cancel</button></div>
+  </form>
+</div>
+<div class="ov" id="sheetOv" hidden><div class="sheet" id="sheet"></div></div>
+<div class="ov" id="onbOv" hidden><div class="sheet" id="onb"></div></div>
+<div id="toast" role="status"></div>
+<style>
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:12px;background:var(--line);font-weight:600;cursor:pointer;color:var(--ink);font-size:16px}
+#install,#update{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));width:min(560px,calc(100% - 24px));z-index:45;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 12px 40px #0003;padding:16px 18px}
+#install[hidden],#update[hidden]{display:none}
+#install ol{margin:8px 0;padding-left:20px}#install li{margin:3px 0}
+@media(max-width:760px){#install,#update{bottom:calc(84px + env(safe-area-inset-bottom))}}
+</style>
+<div id="install" hidden role="dialog" aria-label="Install SUBSCRIPTION"></div>
+<div id="update" hidden role="status"><div style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"><span><b>A new version is ready.</b> Your data stays as it is.</span><span><button class="pri" id="updNow">Update now</button> <button class="ghost" id="updLater">Later</button></span></div></div>
+
+<style>
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.kpis .card{padding:16px}.kpis b{display:block;font-size:26px;font-weight:800;line-height:1.1;margin-top:4px}
+@media(max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.hb{display:grid;grid-template-columns:minmax(0,8em) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px;margin:8px 0}
+.hb .t{height:12px;border-radius:6px;background:var(--line);overflow:hidden}.hb .t span{display:block;height:100%;background:var(--ink);border-radius:6px}
+.hb .t span.acc{background:var(--acc)}.hb .t span.sea{background:#5aa9c2}
+.ins{display:grid;gap:10px}.ins div{padding:12px 14px;border-radius:14px;background:var(--bg);border-left:4px solid var(--line);font-size:15px}
+.ins .low{border-color:var(--acc)}.ins .good{border-color:var(--good)}.ins .info{border-color:#5aa9c2}
+.list{display:grid;gap:10px}
+.sub{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:16px;cursor:pointer;text-align:left;width:100%;min-height:auto;font-weight:400}
+.sub:hover{border-color:var(--ink)}
+.av{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-weight:800;color:#fff;font-size:18px}
+.sub .r{text-align:right}.sub .r b{display:block}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0}
+.bar input{max-width:260px}.bar select{max-width:180px}
+.seg{display:flex;gap:4px;flex-wrap:wrap}.seg button{background:transparent;border:1px solid var(--line);min-height:38px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.empty{text-align:center;padding:40px 20px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal .h{font-size:12px;color:var(--mute);text-align:center;font-weight:600}
+.cal .d{min-height:74px;border-radius:10px;background:var(--bg);padding:6px;font-size:12px;border:1px solid transparent}
+.cal .d.o{opacity:.35}.cal .d.t{border-color:var(--acc)}
+.cal .d em{display:block;font-style:normal;background:var(--acc);color:#fff;border-radius:6px;padding:1px 4px;margin-top:3px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.cal .d em.sea{background:#3f8aa3}
+@media(max-width:520px){.cal .d{min-height:52px}.cal .d em{font-size:0;height:6px;padding:0}}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}th{font-size:13px;color:var(--mute)}td.n,th.n{text-align:right}
+.chat{display:grid;gap:10px;margin-top:14px}.msg{padding:12px 16px;border-radius:16px;white-space:pre-wrap;max-width:92%}.msg.u{background:var(--ink);color:var(--bg);justify-self:end}.msg.a{background:var(--card);border:1px solid var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{background:var(--card);border:1px solid var(--line);font-weight:500}
+.prose h3{margin:22px 0 6px}.prose ul{padding-left:20px;margin:6px 0}.prose li{margin:4px 0}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+
+<script>
+{
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=s=>{if(!s||typeof s!=='string')return null;const[y,m,d]=s.split('-').map(Number);if(!y||!m||!d)return null;return new Date(y,m-1,d)};
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const mkey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1);
+const CM=mkey(today());
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fd=d=>d?d.toLocaleDateString(undefined,{month:'short',day:'numeric',year:d.getFullYear()!==today().getFullYear()?'numeric':undefined}):'—';
+const dayDiff=(a,b)=>Math.round((a-b)/864e5);
+const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36);
+const addP=(d,f,n)=>{const r=new Date(d);if(f==='weekly'){r.setDate(r.getDate()+7*n);return r}const m=({monthly:1,quarterly:3,yearly:12}[f]||1)*n;const day=r.getDate();r.setDate(1);r.setMonth(r.getMonth()+m);r.setDate(Math.min(day,new Date(r.getFullYear(),r.getMonth()+1,0).getDate()));return r};
+const PER={weekly:52/12,monthly:1,quarterly:1/3,yearly:1/12};
+const FREQ={weekly:'week',monthly:'month',quarterly:'3 months',yearly:'year'};
+const CURS=['USD','EUR','GBP','KRW','JPY','CAD','AUD','CHF','SGD','INR','PHP','IDR','BRL','MXN'];
+const SCALE={USD:1,EUR:1,GBP:1,CHF:1,CAD:1.4,AUD:1.5,SGD:1.35,KRW:1400,JPY:150,INR:85,PHP:58,IDR:16000,BRL:5.5,MXN:18};
+const CATS=['Streaming','Music','Video','Cloud storage','Productivity','AI tools','News & reading','Fitness','Gaming','Education','Other'];
+const APPS=['Netflix','Spotify','YouTube','Disney+','Apple Music','Apple TV','iCloud','ChatGPT','Prime Video','Max','Notion','Duolingo','Strava','Audible','Kindle','Adobe Lightroom','Canva','Dropbox','Microsoft 365'];
+const COLORS=['#d6127e','#13242e','#3f8aa3','#a8551b','#1d7a4b','#6b4fd6','#c0392b','#2c6e91'];
+const color=s=>COLORS[[...String(s)].reduce((a,c)=>a+c.charCodeAt(0),0)%COLORS.length];
+const fmt=(a,cur)=>{if(a==null||isNaN(a))return '—';cur=cur||S.set.currency;try{return new Intl.NumberFormat(undefined,{style:'currency',currency:cur,maximumFractionDigits:(cur==='KRW'||cur==='JPY'||cur==='IDR')?0:2}).format(a)}catch{return a.toFixed(2)+' '+cur}};
+const hrs=h=>h==null?'—':(Math.round(h*10)/10)+' h';
+let toastT;const toast=m=>{const t=$('#toast');t.textContent=m;clearTimeout(toastT);toastT=setTimeout(()=>t.textContent='',3200)};
+
+/* ---------- state ---------- */
+const DEF={currency:'USD',categories:CATS.slice(0,8),reminderDays:[7,3,1],rates:{},good:1,low:5,onboarded:false,screenTime:'manual'};
+const S={subs:[],set:{...DEF},mode:'local',db:null,base:'',view:'dashboard',filter:'all',q:'',calM:new Date(today().getFullYear(),today().getMonth(),1),usageM:CM,chat:[],sample:null,dl:null,uTab:'report',rank:'value',logSub:null};
+
+/* ---------- calculations ---------- */
+const conv=(a,cur)=>{if(a==null)return null;if(!cur||cur===S.set.currency)return a;const r=+S.set.rates?.[cur];return r>0?a*r:null};
+const live=s=>s.status==='active'||s.status==='trial';
+const monthlyRaw=s=>conv((+s.price||0)*(PER[s.freq]||1),s.currency);
+function nextDue(s){if(!live(s)||!s.next)return null;const a=pd(s.next);if(!a)return null;const t=today();let n=0,d=a;while(d<t&&n<2000){n++;d=addP(a,s.freq,n)}const ex=pd(s.expires);if(ex&&d>ex)return null;return d}
+function statusAt(s,date){if(date>today())return s.status;const ev=(s.history||[]).filter(e=>e.type==='status'&&e.d).sort((a,b)=>a.d<b.d?-1:1);let st=ev.length?ev[0].from:s.status;for(const e of ev)if(pd(e.d)<=date)st=e.to;return st}
+function charges(s,from,to){const a=pd(s.next);if(!a)return[];const st=pd(s.start),ex=pd(s.expires),out=[];
+  for(let n=0;n>-600;n--){const d=addP(a,s.freq,n);if(d<from||(st&&d<st))break;if(d<=to)out.push(d)}
+  for(let n=1;n<600;n++){const d=addP(a,s.freq,n);if(d>to)break;if(d>=from)out.push(d)}
+  return out.filter(d=>(!ex||d<=ex)&&(!st||d>=st)).filter(d=>{const x=statusAt(s,d);return x==='active'||(x==='trial'&&d>=today())})}
+const dim=(y,m)=>new Date(y,m,0).getDate();
+const prevM=mk=>{const[y,m]=mk.split('-').map(Number);return mkey(new Date(y,m-2,1))};
+const fmtMin=m=>m==null||isNaN(m)?'—':m>=60?Math.floor(m/60)+' h '+Math.round(m%60)+' m':Math.round(m)+' min';
+function hoursIn(s,mk,maxDay){const L=s.log||{};let h=0,n=0,act=0;const src=new Set();
+  for(const k in L){if(!k.startsWith(mk+'-'))continue;if(maxDay&&+k.slice(8)>maxDay)continue;const v=+L[k]?.h;if(isNaN(v))continue;h+=v;n++;if(v>0)act++;src.add(L[k].src==='screentime'?'screentime':'manual')}
+  if(n)return{has:true,h,daily:true,days:n,active:act,src:[...src]};
+  if(maxDay)return{has:false,h:null,daily:false,days:0,active:null,src:[]};
+  const raw=s.usage?.[mk];if(raw!=null&&raw!=='')return{has:true,h:+raw,daily:false,days:0,active:null,src:['manual']};
+  return{has:false,h:null,daily:false,days:0,active:null,src:[]}}
+function daysEl(mk){const[y,m]=mk.split('-').map(Number);if(mk===CM)return today().getDate();if(mk>CM)return 0;return dim(y,m)}
+function metrics(s,mk=CM){const mc=monthlyRaw(s);const u=hoursIn(s,mk),p=hoursIn(s,prevM(mk));const has=u.has,h=has?u.h:null;
+  const days=daysEl(mk)||1;const avg=has?h/days*60:null;const cph=has&&h>0&&mc!=null?mc/h:null;
+  const freq=!has?'No data':u.daily?(u.active/days>=.6?'Daily':u.active/days>=.2?'Weekly':u.active>0?'Occasional':'Not used'):(h>=30?'Daily':h>=8?'Weekly':h>0?'Occasional':'Not used');
+  const g=S.set.good,l=S.set.low;
+  const value=!has?'none':h===0?'unused':cph==null?'none':cph<=g?'good':cph<=l?'fair':'low';
+  let c=p,cl='last month';if(mk===CM){if(u.daily&&p.daily){c=hoursIn(s,prevM(mk),today().getDate());cl='same days last month'}else cl='all of last month'}
+  const delta=has&&c.has?h-c.h:null,pct=delta!=null&&c.h>0?delta/c.h*100:null;
+  return{mc,h,has,avg,cph,freq,value,annual:mc==null?null:mc*12,u,p,c,cl,delta,pct,days}}
+function totals(){const act=S.subs.filter(live);let m=0,unconv=[];for(const s of act){const v=monthlyRaw(s);if(v==null)unconv.push(s);else m+=v}
+  let hu=0,cu=0,save=0;for(const s of act){const x=metrics(s);if(x.has){hu+=x.h;if(x.mc!=null&&x.h>0)cu+=x.mc}if(x.mc!=null&&(x.value==='low'||x.value==='unused'))save+=x.mc}
+  return{m,y:m*12,n:act.length,hu,avg:hu>0?cu/hu:null,save,unconv,act}}
+function monthSeries(){const t=today(),out=[];for(let i=-6;i<=5;i++){const ms=new Date(t.getFullYear(),t.getMonth()+i,1),me=new Date(t.getFullYear(),t.getMonth()+i+1,0);let sum=0;
+  for(const s of S.subs){const c=charges(s,ms,me);const v=conv(+s.price||0,s.currency);if(v!=null)sum+=v*c.length}out.push({ms,sum,i})}return out}
+function insights(){const out=[],t=today(),act=S.subs.filter(live);
+  for(const s of act){const x=metrics(s),nm=s.name,d=nextDue(s),dd=d?dayDiff(d,t):null;
+    if(s.status==='trial'&&dd!=null&&dd<=7)out.push(['warn',`Your ${nm} free trial becomes a paid plan ${dd===0?'today':`in ${dd} day${dd===1?'':'s'}`} (${fd(d)}) at ${fmt(+s.price,s.currency)}.${x.has?` You've used it for ${hrs(x.h)} so far.`:''} Decide before then whether to keep it.`,s.id]);
+    if(!x.has){out.push(['info',`No usage logged for ${nm} this month yet. Add hours on the Usage tab to see its value.`,s.id]);continue}
+    const lowish=x.value==='low'||x.value==='unused';
+    if(x.value==='unused')out.push(['low',x.p.has&&x.p.h===0?`${nm} has had no logged use for two months in a row, at ${fmt(x.mc)} a month (${fmt(x.annual)} a year). Worth considering whether you still need it.`:`You're paying ${fmt(x.mc)}/month for ${nm} but logged no use this month. If that's unusual for you it may be fine; otherwise consider whether you still need it.`,s.id]);
+    else if(x.value==='low')out.push(['low',`You spent ${fmt(x.mc)} on ${nm} this month but only used it for ${hrs(x.h)} (${fmt(x.cph)}/hour). Consider whether you still need this subscription.`,s.id]);
+    else if(x.value==='good')out.push(['good',`You use ${nm} frequently (${hrs(x.h)} this month${x.u.daily?`, on ${x.u.active} of ${x.days} days`:''}, ${fmt(x.cph)}/hour). It appears to provide good value based on your usage.`,s.id]);
+    else out.push(['info',`${nm} works out to ${fmt(x.cph)}/hour. Reasonable, but worth a quick check before it renews.`,s.id]);
+    if(lowish&&dd!=null&&dd<=7&&s.status!=='trial')out.push(['low',`${nm} renews ${dd===0?'today':`in ${dd} day${dd===1?'':'s'}`} for ${fmt(+s.price,s.currency)}. If you want to change or stop it, do it before then.`,s.id]);
+    if(x.c.has&&x.c.h>=2&&x.h<x.c.h*.5)out.push(['info',`Your ${nm} use is down ${Math.round((1-x.h/x.c.h)*100)}% compared with ${x.cl} (${hrs(x.h)} vs ${hrs(x.c.h)}).`,s.id]);
+    else if(x.c.has&&x.c.h>0&&x.h>=x.c.h*1.5&&x.h-x.c.h>=2)out.push(['good',`You're using ${nm} more than before: ${hrs(x.h)} vs ${hrs(x.c.h)} ${x.cl}.`,s.id]);
+    if(x.value==='good'&&s.freq==='monthly'&&x.h>=20)out.push(['info',`You pay for ${nm} monthly and use it a lot. If ${s.company||'the provider'} offers an annual plan, compare the price, since annual plans are often cheaper.`,s.id]);
+  }
+  const by={};for(const s of act)(by[s.category||'Other']=by[s.category||'Other']||[]).push(s);
+  for(const[c,arr]of Object.entries(by)){if(arr.length<2||c==='Other'||c==='Productivity')continue;const ms=arr.map(s=>({s,x:metrics(s)}));const sum=ms.reduce((a,m)=>a+(m.x.mc||0),0);const wu=ms.filter(m=>m.x.has).sort((a,b)=>b.x.h-a.x.h);
+    out.push(['info',`You pay for ${arr.length} ${c} subscriptions (${arr.map(s=>s.name).join(', ')}), ${fmt(sum)} a month together.${wu.length>=2?` ${wu[0].s.name} gets the most use (${hrs(wu[0].x.h)}) and ${wu[wu.length-1].s.name} the least (${hrs(wu[wu.length-1].x.h)}).`:''} Check whether you need all of them.`,null])}
+  const o={low:0,warn:1,info:2,good:3};return out.sort((a,b)=>o[a[0]]-o[b[0]])}
+const remDays=s=>Array.isArray(s.reminders)&&s.reminders.length?s.reminders:S.set.reminderDays;
+function dueReminders(){const t=today(),out=[];for(const s of S.subs){const d=nextDue(s);if(!d)continue;const dd=dayDiff(d,t);if(remDays(s).includes(dd)||dd===0)out.push({s,d,dd})}return out.sort((a,b)=>a.dd-b.dd)}
+
+/* ---------- persistence ---------- */
+const SUBS=()=>S.base+'/lists/subs',SETP=()=>S.base+'/settings';
+const qmap=new Map();
+/* All data is kept in this browser's localStorage under one key.
+   Data shape is identical to the claude.ai version (settings + subscriptions with log/usage/history). */
+const KEY='subscription.data.v1';let pT=null;
+function write(){schedulePersist();return true}
+function schedulePersist(){clearTimeout(pT);pT=setTimeout(persistNow,0)}
+function persistNow(){clearTimeout(pT);pT=null;try{localStorage.setItem(KEY,JSON.stringify({format:'subscription-backup',version:1,savedAt:new Date().toISOString(),settings:S.set,subscriptions:S.subs}))}catch(e){toast('Could not save on this device: '+(e?.name==='QuotaExceededError'?'storage is full':(e?.message||'storage error')))}}
+function loadLocal(){try{const raw=localStorage.getItem(KEY);if(!raw)return false;const d=JSON.parse(raw);S.subs=Array.isArray(d.subscriptions)?d.subscriptions:[];S.set={...DEF,...(d.settings||{})};return true}catch(e){toast('Saved data could not be read. Restore a backup from Settings.');return false}}
+addEventListener('pagehide',()=>{if(pT)persistNow()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&pT)persistNow()});
+addEventListener('storage',e=>{if(e.key===KEY){loadLocal();render()}});
+function saveSub(s){const i=S.subs.findIndex(x=>x.id===s.id);if(S.mode==='connecting'){toast('Still connecting…');return false}if(i>=0)S.subs[i]=s;else S.subs.push(s);const{id,...rest}=s;write(SUBS()+'/'+id,rest);render();return true}
+function delSub(id){if(S.mode==='connecting'){toast('Still connecting…');return}S.subs=S.subs.filter(x=>x.id!==id);write(SUBS()+'/'+id,null);render()}
+function saveSet(patch){if(S.mode==='connecting'){toast('Still connecting…');return false}S.set={...S.set,...patch};write(SETP(),S.set);render();return true}
+
+/* ---------- navigation ---------- */
+const IC={dashboard:'<path d="M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z"/>',subscriptions:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/>',usage:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',renewals:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/>',advisor:'<path d="M12 3l1.8 4.7L18.5 9l-4.7 1.8L12 15.5l-1.8-4.7L5.5 9l4.7-1.3z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/>',about:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>'};
+const VIEWS=[['dashboard','Dashboard'],['subscriptions','Subscriptions'],['usage','Usage'],['renewals','Renewals'],['advisor','Advisor'],['about','How it works']];
+$('#tabs').innerHTML=VIEWS.map(([k,l])=>`<a href="#${k}" data-v="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">${IC[k]}</svg>${l}</a>`).join('');
+function route(){const h=location.hash.slice(1);S.view=VIEWS.some(v=>v[0]===h)?h:'dashboard';render(true)}
+addEventListener('hashchange',route);
+
+/* ---------- rendering ---------- */
+let pending=false;
+function render(force){const ae=document.activeElement;if(!force&&ae&&$('#view').contains(ae)&&ae.matches('input,textarea,select')){pending=true;return}pending=false;
+  document.querySelectorAll('#tabs a').forEach(a=>a.dataset.v===S.view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  renderHero();const v=$('#view');v.innerHTML=({dashboard:vDash,subscriptions:vSubs,usage:vUsage,renewals:vRen,advisor:vAdv,about:vAbout}[S.view])();after()}
+document.addEventListener('focusout',()=>setTimeout(()=>{if(pending)render()},0));
+function renderHero(){const show=S.view==='dashboard';$('#hero').hidden=!show;if(!show)return;const T=totals();
+  $('#hMonthly').textContent=fmt(T.m);$('#hYear').textContent=fmt(T.y);$('#hActive').textContent=T.n;$('#hSave').textContent=T.save>0?'up to '+fmt(T.save):fmt(0);
+  const ser=monthSeries(),mx=Math.max(1,...ser.map(x=>x.sum));
+  $('#spark').innerHTML=ser.map(x=>`<div class="${x.i>0?'fut':x.i===0?'now':''}" title="${esc(MON[x.ms.getMonth()]+': '+fmt(x.sum))}"><span style="height:${Math.max(1.5,x.sum/mx*100)}%"></span>${MON[x.ms.getMonth()]}</div>`).join('')}
+const av=s=>`<div class="av" style="background:${color(s.company||s.name)}">${esc((s.name||'?').trim()[0]?.toUpperCase()||'?')}</div>`;
+const chip=st=>`<span class="chip ${esc(st)}">${{active:'Active',trial:'Free trial',paused:'Paused',cancelled:'Cancelled'}[st]||esc(st)}</span>`;
+const emptyState=msg=>`<div class="card empty"><h3>${msg}</h3><p class="mute">Add your first subscription to see spending, value and renewals.</p><div class="acts" style="justify-content:center"><button class="pri" data-add>Add subscription</button><button class="ghost" data-sample>Load sample subscriptions</button></div></div>`;
+
+function vDash(){if(!S.subs.length)return emptyState('No subscriptions yet');const T=totals(),ins=insights(),due=dueReminders();
+  const up=S.subs.map(s=>({s,d:nextDue(s)})).filter(x=>x.d&&dayDiff(x.d,today())<=30).sort((a,b)=>a.d-b.d);
+  const act=T.act.map(s=>({s,x:metrics(s)}));const mxU=Math.max(1,...act.map(a=>a.x.h||0));
+  const cat={};for(const{s,x}of act)if(x.mc!=null)cat[s.category||'Other']=(cat[s.category||'Other']||0)+x.mc;const catA=Object.entries(cat).sort((a,b)=>b[1]-a[1]);
+  return `${due.length?`<div class="card" style="border-color:var(--acc);margin-bottom:16px"><h3>Reminders today</h3>${due.map(r=>`<p style="margin:6px 0">${esc(r.s.name)} renews ${r.dd===0?'<b>today</b>':`in <b>${r.dd} day${r.dd>1?'s':''}</b>`} (${fd(r.d)}) for ${esc(fmt(+r.s.price,r.s.currency))}.</p>`).join('')}</div>`:''}
+  ${T.unconv.length?`<p class="small mute">Not in totals: ${T.unconv.map(s=>esc(s.name+' ('+s.currency+')')).join(', ')}. Add an exchange rate in Settings to include them.</p>`:''}
+  <div class="kpis">
+    <div class="card"><span class="mute small">Monthly usage</span><b>${T.hu?hrs(T.hu):'—'}</b><span class="small mute">${T.hu?'logged this month':'no usage logged yet'}</span></div>
+    <div class="card"><span class="mute small">Average cost per hour</span><b>${fmt(T.avg)}</b><span class="small mute">across subscriptions with usage</span></div>
+    <div class="card"><span class="mute small">Next 30 days</span><b>${fmt(up.reduce((a,u)=>a+(conv(+u.s.price,u.s.currency)||0),0))}</b><span class="small mute">${up.length} payment${up.length===1?'':'s'} due</span></div>
+    <div class="card"><span class="mute small">Potential savings</span><b style="color:var(--acc)">${fmt(T.save)}</b><span class="small mute">per month, low-value or unused</span></div>
+  </div>
+  <div class="two" style="margin-top:16px">
+    <div class="card"><h3>What your usage says</h3><p class="small mute" style="margin:4px 0 12px">Low usage doesn't always mean cancel. Family members on other devices, seasonal use or annual plans aren't always visible here.</p><div class="ins">${ins.slice(0,5).map(([k,t])=>`<div class="${k}">${esc(t)}</div>`).join('')||'<div class="info">Log usage to get recommendations.</div>'}</div></div>
+    <div class="card"><h3>Upcoming payments</h3>${up.length?`<table><tbody>${up.slice(0,7).map(u=>`<tr><td>${esc(u.s.name)}</td><td class="mute">${fd(u.d)} · ${dayDiff(u.d,today())===0?'today':'in '+dayDiff(u.d,today())+' d'}</td><td class="n"><b>${esc(fmt(+u.s.price,u.s.currency))}</b></td></tr>`).join('')}</tbody></table>`:'<p class="mute">Nothing due in the next 30 days.</p>'}<p style="margin:12px 0 0"><a href="#renewals">Open the renewal calendar</a></p></div>
+  </div>
+  <div class="two" style="margin-top:16px">
+    <div class="card"><h3>Usage versus spending</h3><p class="small mute" style="margin:4px 0">Top-left is expensive and rarely used. Bottom-right is great value.</p><svg id="scatter" width="100%" height="280" role="img" aria-label="Scatter chart of monthly cost versus hours used"></svg></div>
+    <div class="card"><h3>App usage this month</h3>${act.map(({s,x})=>`<div class="hb"><span>${esc(s.app||s.name)}</span><div class="t"><span class="${x.u.src.includes('screentime')?'stb':'sea'}" style="width:${x.has?Math.max(1,x.h/mxU*100):0}%"></span></div><span class="small">${x.has?hrs(x.h):'<span class="mute">no data</span>'}</span></div>`).join('')}</div>
+  </div>
+  <div class="two" style="margin-top:16px">
+    <div class="card"><h3>By category</h3>${catA.map(([c,v])=>`<div class="hb"><span>${esc(c)}</span><div class="t"><span style="width:${v/T.m*100||0}%"></span></div><span class="small">${fmt(v)} · ${Math.round(v/T.m*100||0)}%</span></div>`).join('')}</div>
+    <div class="card"><h3>Value per subscription</h3><div class="scroll"><table><thead><tr><th>Name</th><th class="n">/month</th><th class="n">Hours</th><th class="n">Per hour</th></tr></thead><tbody>${act.sort((a,b)=>(b.x.cph??-1)-(a.x.cph??-1)).map(({s,x})=>`<tr><td>${esc(s.name)}</td><td class="n">${fmt(x.mc)}</td><td class="n">${x.has?hrs(x.h):'—'}</td><td class="n" style="${x.value==='low'||x.value==='unused'?'color:var(--acc);font-weight:700':''}">${x.value==='unused'?'unused':fmt(x.cph)}</td></tr>`).join('')}</tbody></table></div></div>
+  </div>`}
+
+function drawScatter(){const svg=$('#scatter');if(!svg)return;const W=svg.clientWidth||320,H=280,P={l:52,r:16,t:12,b:34};
+  const pts=S.subs.filter(live).map(s=>({s,x:metrics(s)})).filter(p=>p.x.has&&p.x.mc!=null);
+  if(!pts.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="currentColor" opacity=".6" font-size="14">Log usage hours to plot this chart</text>`;return}
+  const mxX=Math.max(5,...pts.map(p=>p.x.h))*1.1,mxY=Math.max(1,...pts.map(p=>p.x.mc))*1.15;
+  const X=v=>P.l+v/mxX*(W-P.l-P.r),Y=v=>H-P.b-v/mxY*(H-P.t-P.b);
+  let g='';for(let i=0;i<=4;i++){const yv=mxY*i/4;g+=`<line x1="${P.l}" x2="${W-P.r}" y1="${Y(yv)}" y2="${Y(yv)}" stroke="currentColor" opacity=".1"/><text x="${P.l-6}" y="${Y(yv)+4}" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">${esc(fmt(yv).replace(/\.00$/,''))}</text>`;const xv=mxX*i/4;g+=`<text x="${X(xv)}" y="${H-P.b+16}" text-anchor="middle" font-size="11" fill="currentColor" opacity=".6">${Math.round(xv)}h</text>`}
+  g+=`<text x="${W-P.r}" y="${H-4}" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">hours used this month</text>`;
+  const placed=[];g+=pts.map(p=>{const cx=X(p.x.h),cy=Y(p.x.mc),bad=p.x.value==='low'||p.x.value==='unused';let ly=cy-10;while(placed.some(q=>Math.abs(q[0]-cx)<70&&Math.abs(q[1]-ly)<13))ly+=14;placed.push([cx,ly]);const anchor=cx>W-90?'end':'start';
+    return `<circle cx="${cx}" cy="${cy}" r="7" fill="${bad?'var(--acc)':'#3f8aa3'}"/><text x="${cx+(anchor==='end'?-10:10)}" y="${ly}" font-size="12" font-weight="600" fill="currentColor" text-anchor="${anchor}">${esc(p.s.name)}</text>`}).join('');
+  svg.innerHTML=g}
+
+function vSubs(){if(!S.subs.length)return emptyState('No subscriptions yet');const q=S.q.toLowerCase();
+  const list=S.subs.filter(s=>S.filter==='all'||s.status===S.filter).filter(s=>!q||[s.name,s.company,s.category,s.app].join(' ').toLowerCase().includes(q)).sort((a,b)=>(nextDue(a)||8.64e15)-(nextDue(b)||8.64e15));
+  return `<div style="display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap"><h2>My subscriptions</h2><button class="pri" data-add>Add subscription</button></div>
+  <div class="bar"><input id="q" type="search" placeholder="Search" value="${esc(S.q)}" aria-label="Search subscriptions"><div class="seg">${[['all','All'],['active','Active'],['trial','Trials'],['paused','Paused'],['cancelled','Cancelled']].map(([k,l])=>`<button data-filter="${k}" aria-pressed="${S.filter===k}">${l} ${k==='all'?S.subs.length:S.subs.filter(s=>s.status===k).length}</button>`).join('')}</div>${S.subs.some(s=>s.sample)?'<button class="ghost" data-clearsample>Remove sample data</button>':''}</div>
+  <div class="list">${list.map(s=>{const d=nextDue(s),x=metrics(s);return `<button class="sub" data-open="${esc(s.id)}">${av(s)}<div><b>${esc(s.name)}</b> ${chip(s.status)} ${s.sample?'<span class="chip">Sample</span>':''}<div class="small mute">${esc(s.category||'')}${s.app?' · app: '+esc(s.app):''}${d?' · renews '+fd(d):''}${s.status==='cancelled'&&s.expires?' · access until '+fd(pd(s.expires)):''}</div></div><div class="r"><b>${esc(fmt(+s.price,s.currency))}</b><span class="small mute">per ${FREQ[s.freq]||'month'}${x.cph!=null?' · '+fmt(x.cph)+'/h':''}</span></div></button>`}).join('')||'<p class="mute">No subscriptions match.</p>'}</div>`}
+
+const srcB=u=>u.has?u.src.map(x=>`<span class="src ${x==='screentime'?'st':'mn'}">${x==='screentime'?'Screen Time':'Manual'}</span>`).join(' '):'<span class="chip">No data</span>';
+function dayTotals(mk,only){const[y,m]=mk.split('-').map(Number),n=dim(y,m),o=[];for(let d=1;d<=n;d++){const k=mk+'-'+pad(d);let mn=0,st=0,any=false;for(const s of (only?[only]:S.subs)){const e=s.log?.[k];if(e){any=true;const v=+e.h||0;if(e.src==='screentime')st+=v;else mn+=v}}o.push({d,k,mn,st,any})}return o}
+function weekTotals(n){const t=today(),mon=new Date(t);mon.setDate(t.getDate()-(t.getDay()+6)%7);const o=[];for(let i=n-1;i>=0;i--){const a=new Date(mon);a.setDate(mon.getDate()-7*i);const b=new Date(a);b.setDate(a.getDate()+6);const ka=ymd(a),kb=ymd(b);let mn=0,st=0,any=false;for(const s of S.subs)for(const k in (s.log||{}))if(k>=ka&&k<=kb){any=true;const e=s.log[k];if(e.src==='screentime')st+=+e.h||0;else mn+=+e.h||0}o.push({a,mn,st,any})}return o}
+function vbars(arr,lab,tip,h){const mx=Math.max(.5,...arr.map(x=>x.mn+x.st));return `<div class="vb" style="height:${h||150}px">${arr.map(x=>`<div class="${x.any?'':'nd'}" title="${esc(tip(x))}"><i class="stb" style="height:${x.st/mx*100}%"></i><i class="mnb" style="height:${x.mn/mx*100}%"></i></div>`).join('')}</div>${lab?`<div class="vbl">${arr.map((x,i)=>`<span>${esc(lab(x,i))}</span>`).join('')}</div>`:''}`}
+const dTxt=x=>x.delta==null?'<span class="mute">no data</span>':`${x.delta>0?'↑':x.delta<0?'↓':''} ${hrs(Math.abs(x.delta))}${x.pct!=null?` (${x.pct>0?'+':''}${Math.round(x.pct)}%)`:''}`;
+const VC={good:['Good value','active'],fair:['Fair value','trial'],low:['Low value','lowv'],unused:['Unused','lowv'],none:['No data','']};
+function vUsage(){const mk=S.usageM;const months=[];for(let i=11;i>=0;i--)months.push(mkey(new Date(today().getFullYear(),today().getMonth()-i,1)));
+  const head=`<h2>Usage</h2>
+  <div class="card" style="margin-top:16px;background:var(--deep);color:#e9f1f3;border:0"><h3>Connect Apple Screen Time</h3>
+   <p style="margin:8px 0;color:#c9dbe1">Screen Time data lives on your iPhone and is only available to a native iOS app you've approved through Apple's Family Controls permission. A web page can't read it, so this page never claims to. Until the iPhone app is installed, you enter hours yourself (you can read them from Settings → Screen Time on your iPhone).</p>
+   <p class="small" style="color:#9fc0cb;margin:0">Status: <b style="color:#fff">Manual entry (Screen Time not connected)</b> · <a href="#about" style="color:#ff7fc0">What the iPhone app will collect and why</a></p></div>`;
+  if(!S.subs.length)return head+emptyState('Nothing to track yet');
+  return head+`<div class="bar" style="justify-content:space-between"><div class="seg">${[['report','Monthly report'],['log','Log usage']].map(([k,l])=>`<button data-utab="${k}" aria-pressed="${S.uTab===k}">${l}</button>`).join('')}</div>
+   <label style="flex-direction:row;display:flex;align-items:center;gap:8px">Month<select id="usageM" style="width:auto">${months.slice().reverse().map(m=>{const[a,b]=m.split('-').map(Number);return `<option value="${m}" ${m===mk?'selected':''}>${MON[b-1]} ${a}</option>`}).join('')}</select></label></div>
+  <p class="small" style="margin:-4px 0 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span class="src mn">Manual entry</span><span class="src st">Screen Time</span><span class="mute">Screen Time data (striped) will only appear once the iPhone app sends it. Everything you see on the web today is manual.</span></p>`+(S.uTab==='log'?usageLog(mk):usageReport(mk))}
+function usageReport(mk){const[yy,mm]=mk.split('-').map(Number);const rows=S.subs.filter(s=>live(s)||hoursIn(s,mk).has).map(s=>({s,x:metrics(s,mk)}));
+  const tr=rows.filter(r=>r.x.has);const tot=tr.reduce((a,r)=>a+r.x.h,0);const days=daysEl(mk)||1;
+  const sh={manual:0,screentime:0};for(const{s,x}of tr){if(x.u.daily){for(const k in s.log)if(k.startsWith(mk+'-'))sh[s.log[k].src==='screentime'?'screentime':'manual']+=+s.log[k].h||0}else sh.manual+=x.h}
+  const cmp=tr.filter(r=>r.x.c.has);const cT=cmp.reduce((a,r)=>a+r.x.c.h,0),nT=cmp.reduce((a,r)=>a+r.x.h,0),dT=nT-cT;
+  const paid=tr.filter(r=>r.x.h>0&&r.x.mc!=null);const cph=paid.reduce((a,r)=>a+r.x.h,0)>0?paid.reduce((a,r)=>a+r.x.mc,0)/paid.reduce((a,r)=>a+r.x.h,0):null;
+  const dts=dayTotals(mk),anyD=dts.some(x=>x.any),wk=weekTotals(8),anyW=wk.some(x=>x.any);const ins=insights();
+  const sameDays=mk===CM&&cmp.some(r=>r.x.cl==='same days last month');
+  return `<div class="kpis">
+   <div class="card"><span class="mute small">Total time, ${MON[mm-1]}</span><b>${tr.length?hrs(tot):'—'}</b><span class="small mute">across ${tr.length} tracked app${tr.length===1?'':'s'} · manual ${hrs(sh.manual)}${sh.screentime?' · Screen Time '+hrs(sh.screentime):''}</span></div>
+   <div class="card"><span class="mute small">Compared with ${mk===CM?(sameDays?'last month (same days)':'last month'):MON[(mm+10)%12]}</span><b>${cmp.length?`${dT>0?'↑':dT<0?'↓':''} ${hrs(Math.abs(dT))}`:'—'}</b><span class="small mute">${cmp.length?`${hrs(nT)} vs ${hrs(cT)}${cT>0?' · '+(dT>0?'+':'')+Math.round(dT/cT*100)+'%':''} · ${cmp.length} app${cmp.length===1?'':'s'} with data both months`:'Needs usage logged in both months'}</span></div>
+   <div class="card"><span class="mute small">Average per day</span><b>${tr.length?fmtMin(tot/days*60):'—'}</b><span class="small mute">over ${days} day${days===1?'':'s'}${mk===CM?' so far':''}</span></div>
+   <div class="card"><span class="mute small">Cost per hour</span><b>${fmt(cph)}</b><span class="small mute">monthly cost ÷ hours, apps with use</span></div>
+  </div>
+  <div class="two" style="margin-top:16px">
+   <div class="card"><h3>Daily usage, ${MON[mm-1]} ${yy}</h3><p class="small mute" style="margin:4px 0 12px">All tracked apps per day. Faint lined days have nothing logged.</p>
+    ${anyD?vbars(dts,x=>x.d===1||x.d%5===0?x.d:'',x=>`${MON[mm-1]} ${x.d}: ${x.any?hrs(x.mn+x.st):'nothing logged'}`):`<p class="empty mute">No daily entries for this month. Monthly totals count in the figures above but can't be split into days. Use <b>Log usage</b> to add hours per day.</p>`}</div>
+   <div class="card"><h3>Weekly usage, last 8 weeks</h3><p class="small mute" style="margin:4px 0 12px">Monday to Sunday, from daily entries.</p>
+    ${anyW?vbars(wk,(x,i)=>(i%2&&innerWidth<600)?'':MON[x.a.getMonth()]+' '+x.a.getDate(),x=>`Week of ${fd(x.a)}: ${x.any?hrs(x.mn+x.st):'nothing logged'}`):'<p class="empty mute">No daily entries in the last 8 weeks yet.</p>'}</div>
+  </div>
+  ${ranking(mk)}
+  <h3 style="margin:26px 0 10px">Report per subscription</h3>
+  <div class="two">${rows.map(({s,x})=>{const dd=dayTotals(mk,s),one=ins.find(i=>i[2]===s.id&&i[0]!=='info')||ins.find(i=>i[2]===s.id);return `<div class="card rep"><div style="display:flex;gap:12px;align-items:center">${av(s)}<div style="flex:1"><b>${esc(s.name)}</b><div class="small mute">${esc(s.app?'App: '+s.app:'No app linked')} · ${x.freq}</div></div><div>${srcB(x.u)}</div></div>
+    <div class="kv"><div><span>Hours</span><b>${x.has?hrs(x.h):'—'}</b></div><div><span>vs ${esc(x.cl)}</span><b>${dTxt(x)}</b></div><div><span>Average per day</span><b>${fmtMin(x.avg)}</b></div>
+     <div><span>Days used</span><b>${x.u.daily?x.u.active+' of '+x.days:'—'}</b></div><div><span>Monthly cost</span><b>${fmt(x.mc)}</b></div><div><span>Cost per hour</span><b style="${x.value==='low'||x.value==='unused'?'color:var(--acc)':''}">${x.value==='unused'?'Unused':fmt(x.cph)}</b></div></div>
+    ${dd.some(z=>z.any)?vbars(dd,null,z=>`${MON[mm-1]} ${z.d}: ${z.any?hrs(z.mn+z.st):'nothing logged'}`,44):''}
+    ${one&&mk===CM?`<p class="small" style="margin:12px 0 0">${esc(one[1])}</p>`:''}</div>`}).join('')}</div>`}
+function ranking(mk){const rows=S.subs.filter(live).map(s=>({s,x:metrics(s,mk)}));const k=S.rank;
+  const sc=r=>!r.x.has?-1:r.x.h===0?Infinity:(r.x.cph??-1);
+  if(k==='value')rows.sort((a,b)=>sc(b)-sc(a)||(b.x.mc||0)-(a.x.mc||0));else if(k==='spend')rows.sort((a,b)=>(b.x.mc??-1)-(a.x.mc??-1));else rows.sort((a,b)=>(a.x.has?a.x.h:1e9)-(b.x.has?b.x.h:1e9));
+  const mx=Math.max(1e-9,...rows.map(r=>k==='spend'?r.x.mc||0:k==='usage'?r.x.h||0:Math.min(r.x.cph??0,1e6)));
+  return `<div class="card" style="margin-top:16px"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:center"><h3>Ranking</h3><div class="seg">${[['value','High spend, low use'],['spend','Highest spending'],['usage','Lowest usage']].map(([a,b])=>`<button data-rank="${a}" aria-pressed="${k===a}">${b}</button>`).join('')}</div></div>
+   <p class="small mute" style="margin:6px 0 10px">${{value:'Most expensive per hour of use first. Unused subscriptions top the list, and ones without data sit at the bottom.',spend:'Monthly cost, with yearly and weekly plans converted to a monthly amount.',usage:'Fewest hours first. Subscriptions without data are at the bottom.'}[k]}</p>
+   <div class="scroll"><table class="rk"><thead><tr><th>#</th><th>Subscription</th><th class="n">Per month</th><th class="n">Hours</th><th class="n">Per hour</th><th>Verdict</th></tr></thead><tbody>${rows.map((r,i)=>{const v=VC[r.x.value];const w=k==='spend'?r.x.mc||0:k==='usage'?r.x.h||0:r.x.value==='unused'?mx:Math.min(r.x.cph??0,1e6);return `<tr><td class="mute">${i+1}</td><td><b>${esc(r.s.name)}</b><div class="t" style="height:6px;border-radius:3px;background:var(--line);margin-top:4px;max-width:180px"><span style="display:block;height:100%;border-radius:3px;width:${Math.min(100,w/mx*100)}%;background:${k==='value'?'var(--acc)':k==='spend'?'var(--ink)':'#3f8aa3'}"></span></div></td><td class="n">${fmt(r.x.mc)}</td><td class="n">${r.x.has?hrs(r.x.h):'—'}</td><td class="n">${r.x.value==='unused'?'—':fmt(r.x.cph)}</td><td><span class="chip ${v[1]}">${v[0]}</span></td></tr>`}).join('')}</tbody></table></div></div>`}
+function usageLog(mk){const[yy,mm]=mk.split('-').map(Number),n=dim(yy,mm),lead=(new Date(yy,mm-1,1).getDay()+6)%7,tk=ymd(today());
+  const subs=S.subs.filter(s=>s.status!=='cancelled'||hoursIn(s,mk).has);if(!subs.length)return '<p class="mute">No active subscriptions to log.</p>';
+  if(!subs.some(s=>s.id===S.logSub))S.logSub=subs[0].id;const s=S.subs.find(x=>x.id===S.logSub),u=hoursIn(s,mk);
+  let cells='';for(let i=0;i<lead;i++)cells+='<div class="d o"></div>';
+  for(let d=1;d<=n;d++){const k=mk+'-'+pad(d),e=s.log?.[k];cells+=e?.src==='screentime'?`<div class="d"><b>${d}</b><span class="src st" title="From Screen Time, read-only">${esc(e.h)}h</span></div>`:`<div class="d ${k===tk?'t':''}"><b>${d}</b><input type="number" min="0" max="24" step="0.25" inputmode="decimal" data-day="${k}" value="${esc(e?e.h:'')}" ${k>tk?'disabled':''} aria-label="Hours for ${esc(s.name)} on ${MON[mm-1]} ${d}"></div>`}
+  const opts=subs.map(x=>`<option value="${esc(x.id)}" ${x.id===S.logSub?'selected':''}>${esc(x.name)}</option>`).join('');
+  return `<div class="card"><h3>Log time</h3><form id="qlF" class="ql"><label>Subscription<select id="qlS">${opts}</select></label><label>Date<input id="qlD" type="date" value="${tk}" max="${tk}"></label><label>Hours<input id="qlH" type="number" min="0" max="24" step="0.25" inputmode="decimal" placeholder="1.5"></label><button class="pri">Save</button></form>
+   <p class="small mute" style="margin:8px 0 0">Saving a day replaces what was logged for it. Enter 0 for a day you didn't use it. That counts as "not used", which is different from "nothing logged".</p></div>
+  <div class="card" style="margin-top:16px"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:end"><h3>Daily log, ${MON[mm-1]} ${yy}</h3><label>Subscription<select id="logSub">${opts}</select></label></div>
+   <div class="cal" style="margin-top:12px">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<div class="h">${d}</div>`).join('')}${cells}</div>
+   <p class="small" style="margin:10px 0 0"><b>${esc(s.name)}</b>: ${u.has?hrs(u.h):'nothing logged'} in ${MON[mm-1]}${u.daily?`, on ${u.active} day${u.active===1?'':'s'}`:''} ${srcB(u)}. <span class="mute">Each day saves when you leave the field.</span></p></div>
+  <div class="card" style="margin-top:16px"><h3>Or enter one monthly total</h3><p class="small mute" style="margin:4px 0 10px">Quicker, but it can't show daily or weekly charts. Once a subscription has daily entries for a month, its total is worked out from them.</p>
+   <div class="scroll"><table class="stack"><thead><tr><th>Subscription</th><th>Hours in ${MON[mm-1]}</th><th>Source</th></tr></thead><tbody>${subs.map(x=>{const h=hoursIn(x,mk);return `<tr><td><b>${esc(x.name)}</b></td><td style="max-width:160px">${h.daily?`<span class="mute">${hrs(h.h)} from daily log</span>`:`<input type="number" min="0" step="0.5" inputmode="decimal" data-usage="${esc(x.id)}" value="${esc(x.usage?.[mk]??'')}" placeholder="hours" aria-label="Monthly hours for ${esc(x.name)}">`}</td><td>${srcB(h)}</td></tr>`}).join('')}</tbody></table></div></div>`}
+function vRen(){const m=S.calM,y=m.getFullYear(),mo=m.getMonth(),first=new Date(y,mo,1),last=new Date(y,mo+1,0);const lead=(first.getDay()+6)%7;
+  const map={};for(const s of S.subs){if(!live(s))continue;for(const d of charges(s,first,last))(map[ymd(d)]=map[ymd(d)]||[]).push(s)}
+  const rem={};for(const s of S.subs){const d=nextDue(s);if(!d)continue;for(const n of remDays(s)){const r=new Date(d);r.setDate(r.getDate()-n);if(r>=today())(rem[ymd(r)]=rem[ymd(r)]||[]).push([s,n])}}
+  let cells='';for(let i=0;i<42;i++){const d=new Date(y,mo,1-lead+i);if(i>=35&&d.getMonth()!==mo)break;const k=ymd(d);cells+=`<div class="d ${d.getMonth()!==mo?'o':''} ${k===ymd(today())?'t':''}"><b>${d.getDate()}</b>${(map[k]||[]).map(s=>`<em title="${esc(s.name)}">${esc(s.name)}</em>`).join('')}${(rem[k]||[]).map(([s,n])=>`<em class="sea" title="${esc('Reminder: '+s.name+' in '+n+' days')}">⏰ ${esc(s.name)}</em>`).join('')}</div>`}
+  const up=S.subs.map(s=>({s,d:nextDue(s)})).filter(x=>x.d).sort((a,b)=>a.d-b.d);
+  const rd=S.set.reminderDays;
+  return `<h2>Renewals</h2>
+  <div class="two" style="margin-top:16px;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)">
+   <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><button class="ghost" data-cal="-1" aria-label="Previous month">‹</button><h3>${MON[mo]} ${y}</h3><button class="ghost" data-cal="1" aria-label="Next month">›</button></div>
+    <div class="cal">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<div class="h">${d}</div>`).join('')}${cells}</div>
+    <p class="small mute">Pink: payment day. Blue: reminder day.</p></div>
+   <div class="grid">
+    <div class="card"><h3>Reminder timing</h3><p class="small mute" style="margin:4px 0 10px">Default for all subscriptions. Override per subscription in its edit form.</p>
+     <div class="seg">${[14,7,3,2,1].map(n=>`<button data-remday="${n}" aria-pressed="${rd.includes(n)}">${n} day${n>1?'s':''}</button>`).join('')}</div>
+     <p class="small" style="margin:14px 0 6px"><b>How reminders reach you.</b> A web page can't notify you while it's closed. It shows due reminders on the Dashboard when you open it. To get alerts on your phone now, add the renewals to your calendar: the file includes an alert for each reminder day. The iPhone app will send iOS notifications instead.</p>
+     <button class="pri" data-ics ${S.dl?'':'disabled title="Downloads aren\'t available in this view"'}>Add renewals to my calendar (.ics)</button></div>
+    <div class="card"><h3>Coming up</h3>${up.length?`<table><tbody>${up.slice(0,10).map(u=>`<tr><td>${esc(u.s.name)}<div class="small mute">${fd(u.d)} · ${dayDiff(u.d,today())===0?'today':'in '+dayDiff(u.d,today())+' days'}</div></td><td class="n">${esc(fmt(+u.s.price,u.s.currency))}<div>${u.s.manageUrl&&/^https:\/\//.test(u.s.manageUrl)?`<a class="small" href="${esc(u.s.manageUrl)}" target="_blank" rel="noopener">Manage</a>`:''}</div></td></tr>`).join('')}</tbody></table>`:'<p class="mute">No upcoming renewals.</p>'}
+     <p class="small mute" style="margin-bottom:0">This app never cancels anything for you. "Manage" opens the provider's own page. For App Store subscriptions that's Settings → your name → Subscriptions on iPhone.</p></div>
+   </div></div>`}
+
+const QS=['Which subscriptions do I barely use?','How much could I save each month?','Which subscriptions are the most expensive?','Which subscriptions have the lowest usage?','How much am I spending annually?','Which subscriptions are about to renew?','How did my usage change since last month?','Which subscriptions are the worst value?'];
+function localAnswer(i){const act=S.subs.filter(live).map(s=>({s,x:metrics(s)}));const T=totals();const nod=act.filter(a=>!a.x.has).map(a=>a.s.name);
+  const noData=nod.length?`\n\nNo usage logged this month for: ${nod.join(', ')}. I can't judge those without data.`:'';
+  if(!act.length)return 'You have no active subscriptions yet. Add one and I can analyse it.';
+  if(i===0){const b=act.filter(a=>a.x.has&&(a.x.h<2||a.x.value==='low'||a.x.value==='unused')).sort((a,b)=>a.x.h-b.x.h);return (b.length?'Based on the hours you logged this month:\n'+b.map(a=>`• ${a.s.name}: ${hrs(a.x.h)}${a.x.u.daily?` on ${a.x.u.active} of ${a.x.days} days`:''}, ${fmt(a.x.mc)}/month${a.x.cph?` (${fmt(a.x.cph)}/hour)`:''}`).join('\n'):'None of the subscriptions with logged usage look barely used this month.')+noData+'\n\nLow use isn\'t automatically a reason to cancel. Think about whether anyone else uses it, or whether this month was unusual.'}
+  if(i===1){const b=act.filter(a=>a.x.mc!=null&&(a.x.value==='low'||a.x.value==='unused'));return b.length?`Up to ${fmt(T.save)} per month (${fmt(T.save*12)} per year) if you dropped the low-value ones:\n`+b.map(a=>`• ${a.s.name}: ${fmt(a.x.mc)}/month`).join('\n')+noData:'Nothing stands out as low value based on logged usage.'+noData}
+  if(i===2){const b=act.filter(a=>a.x.mc!=null).sort((a,b)=>b.x.mc-a.x.mc).slice(0,5);return 'Most expensive, normalised to a monthly cost:\n'+b.map((a,k)=>`${k+1}. ${a.s.name}: ${fmt(a.x.mc)}/month (${fmt(a.x.annual)}/year)`).join('\n')}
+  if(i===3){const b=act.filter(a=>a.x.has).sort((a,b)=>a.x.h-b.x.h).slice(0,5);return (b.length?'Lowest logged usage this month:\n'+b.map((a,k)=>`${k+1}. ${a.s.name}: ${hrs(a.x.h)}`).join('\n'):'No usage logged yet this month.')+noData}
+  if(i===4){const t=today(),end=new Date(t.getFullYear()+1,t.getMonth(),t.getDate());let sched=0;for(const s of S.subs){const v=conv(+s.price||0,s.currency);if(v!=null)sched+=v*charges(s,t,end).length}return `At today's prices you're spending about ${fmt(T.y)} a year (${fmt(T.m)} a month across ${T.n} active subscriptions).\nCounting actual billing dates over the next 12 months: ${fmt(sched)}. This is lower if trials, expirations or yearly plans fall outside that window.`+(T.unconv.length?`\nNot included (no exchange rate set): ${T.unconv.map(s=>s.name).join(', ')}.`:'')}
+  if(i===5){const b=S.subs.map(s=>({s,d:nextDue(s)})).filter(x=>x.d&&dayDiff(x.d,today())<=14).sort((a,b)=>a.d-b.d);return b.length?'Renewing in the next 14 days:\n'+b.map(x=>`• ${x.s.name}: ${fd(x.d)} (in ${dayDiff(x.d,today())} days), ${fmt(+x.s.price,x.s.currency)}`).join('\n'):'Nothing renews in the next 14 days.'}
+  if(i===6){const b=act.filter(a=>a.x.has&&a.x.c.has).sort((a,b)=>a.x.delta-b.x.delta);if(!b.length)return 'I need usage logged for both this month and last month to compare.'+noData;const nT=b.reduce((s,a)=>s+a.x.h,0),cT=b.reduce((s,a)=>s+a.x.c.h,0);
+    return `Overall: ${hrs(nT)} this month vs ${hrs(cT)} ${b.some(a=>a.x.cl==='same days last month')?'over the same days last month (where daily data exists)':'last month'}${cT>0?` (${nT>=cT?'+':''}${Math.round((nT-cT)/cT*100)}%)`:''}.\n`+b.map(a=>`• ${a.s.name}: ${hrs(a.x.h)} vs ${hrs(a.x.c.h)} ${a.x.cl}${a.x.pct!=null?` (${a.x.pct>=0?'+':''}${Math.round(a.x.pct)}%)`:''}`).join('\n')+(mk0()?'\n\nThis month isn\'t over yet, so totals compared with all of last month will still grow.':'')}
+  if(i===7){const b=act.filter(a=>a.x.has).sort((a,b)=>(b.x.h===0?1e9:b.x.cph??0)-(a.x.h===0?1e9:a.x.cph??0)).slice(0,5);return b.length?'Highest cost per hour of use this month:\n'+b.map((a,k)=>`${k+1}. ${a.s.name}: ${a.x.h===0?`unused, ${fmt(a.x.mc)}/month`:`${fmt(a.x.cph)}/hour (${fmt(a.x.mc)} for ${hrs(a.x.h)})`}`).join('\n')+noData:'No usage logged yet this month.'+noData}}
+const mk0=()=>S.subs.some(s=>{const x=metrics(s);return x.has&&x.cl==='all of last month'});
+function vAdv(){return `<h2>Subscription Advisor</h2><p class="mute" style="max-width:62ch">Answers come only from the subscriptions and hours you've entered. Nothing is estimated or made up. Where there's no data, it says so.</p>
+  ${S.sample?'<div class="card" style="margin-bottom:14px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><div><b>Full review</b><div class="small mute">Claude looks at spending, this month vs last, days used, renewals and overlaps, then ranks what to look at first.</div></div><button class="pri" data-review>Review my subscriptions</button></div>':''}
+  <div class="chips">${QS.map((q,i)=>`<button data-q="${i}">${esc(q)}</button>`).join('')}</div>
+  <div class="chat" id="chat">${S.chat.map(m=>`<div class="msg ${m.r}">${esc(m.t)}</div>`).join('')}</div>
+  <form id="askF" style="display:flex;gap:8px;margin-top:14px" ${S.sample?'':'hidden'}><input id="askI" placeholder="Ask anything about your subscriptions" autocomplete="off"><button class="pri">Ask</button></form>
+  <p class="small mute">${S.sample?'Free-form questions and the review are answered by Claude using a summary of your data from this page.':'The quick questions above always work and run entirely on this device. Free-form AI chat isn\'t in the standalone app yet: it needs a small server that keeps the AI key secret (see How it works).'}</p>`}
+const REVIEW='Give me a full review of my subscriptions: what to look at first and why.';
+async function ask(q){if(!S.sample)return;S.chat.push({r:'u',t:q},{r:'a',t:'Thinking…'});render(true);const slot=S.chat[S.chat.length-1];
+  const hist=[0,1,2,3].map(i=>mkey(new Date(today().getFullYear(),today().getMonth()-i,1)));
+  const data=S.subs.map(s=>{const x=metrics(s),d=nextDue(s);return{name:s.name,company:s.company,status:s.status,category:s.category,app:s.app||null,price:+s.price,currency:s.currency,billing:s.freq,next_payment:d?ymd(d):null,days_until_renewal:d?dayDiff(d,today()):null,expires:s.expires||null,monthly_cost_in_pref:x.mc,
+    this_month:{hours:x.has?x.h:'no data',source:x.u.src.join('+')||null,days_with_use:x.u.daily?x.u.active:null,days_elapsed:x.days,avg_minutes_per_day:x.avg==null?null:Math.round(x.avg),cost_per_hour:x.cph,value:x.value},
+    comparison:{label:x.cl,hours:x.c.has?x.c.h:'no data',change_pct:x.pct==null?null:Math.round(x.pct)},
+    hours_by_month:Object.fromEntries(hist.map(m=>{const h=hoursIn(s,m);return[m,h.has?h.h:'no data']}))}});
+  const flags=insights().map(i=>i[1]);
+  const prompt=`You are "Subscription Advisor" inside a subscription manager app. Today is ${ymd(today())}. User's currency: ${S.set.currency}. Value thresholds: good <= ${S.set.good}/hour, low value > ${S.set.low}/hour. All usage was entered manually by the user unless source says screentime.
+RULES: Use ONLY the data below. Never invent usage, prices, plan options or dates. If data is missing, say so. Low usage does not automatically mean they should cancel; present it as something to consider, and mention reasons it may still be worth it (shared with family, seasonal) only briefly. The app cannot cancel subscriptions. When you mention savings, only use prices in the data.
+Be specific: cite hours, cost per hour, trends and renewal dates. Order recommendations by money at stake. Point out overlapping services in the same category. Plain text, short numbered points, no markdown headers, under ${q===REVIEW?230:150} words.
+DATA:\n${JSON.stringify(data)}\nRULE-BASED FLAGS ALREADY SHOWN IN THE APP:\n${JSON.stringify(flags)}\n\nQUESTION: ${q}`;
+  try{const r=await S.sample(prompt,{modelTier:'default',cache:false,onText:({text})=>{slot.t=text;const el=$('#chat')?.lastElementChild;if(el)el.textContent=text}});slot.t=r.text}catch(e){slot.t=e?.code==='rate_limited'?'Too many questions right now. Please try again in a minute.':e?.code==='not_granted'?'AI answers were not allowed. The quick questions above still work.':'Sorry, that answer failed. The quick questions above still work.'}render(true)}
+function vAbout(){return `<div class="prose" style="max-width:780px"><h2>How it works, and what's coming</h2>
+<p class="mute">This is the working web version (MVP). Some features can only exist in the native iPhone app. Here's exactly what works where.</p>
+<h3>Works here now</h3><ul><li>Installable app (PWA): add it to your iPad or iPhone Home Screen and it opens full screen, without Safari's address bar, and works offline.</li><li>Your data is stored on this device only (browser storage for this app). There's no account or server yet. Use Settings → Export JSON backup to keep a copy, and Import backup to restore it or move it to another device.</li><li>Add, edit, delete, pause, cancel and view the history of each subscription.</li><li>Cost analytics: monthly and yearly totals, cost per hour, usage frequency, potential savings, category breakdown.</li><li>Usage you enter by hand, per app and month.</li><li>Renewal calendar, reminder timing, and a calendar file (.ics) with alerts.</li><li>Subscription Advisor: built-in answers from your data, plus free-form questions when AI is available.</li></ul>
+<h3>Needs the native iOS app (SwiftUI)</h3><ul><li><b>Screen Time.</b> Uses FamilyControls (AuthorizationCenter, individual authorization), the FamilyActivityPicker so the user chooses apps, and DeviceActivity with a DeviceActivityReport extension for daily, weekly and monthly totals. Apple's privacy model shows usage inside the report extension, which runs sandboxed. App identities come as opaque tokens, so the user links "this app → this subscription" in the picker. Exact numbers can't be exported to a server.</li><li><b>Sign in with Apple</b> (AuthenticationServices).</li><li><b>Local notifications</b> at 7, 3 and 1 days or custom times (UserNotifications).</li><li><b>ManagedSettings</b> is only needed for optional features like "shield this app". It's not needed for tracking.</li></ul>
+<h3>Needs Apple's approval</h3><ul><li>The Family Controls capability works in development builds. App Store distribution needs Apple to grant the Family Controls distribution entitlement, by request with a description of the use case. Plan for review time.</li><li>Apple does <b>not</b> provide a list of a user's App Store subscriptions to other apps. StoreKit only covers the app's own purchases. That's why manual entry is the dependable base. Email-receipt import is a possible future option, with explicit consent.</li></ul>
+<h3>Needs a backend later</h3><ul><li>Sync between iPhone and web, account management, a server-side AI proxy (no API keys inside the app), selling the app itself (StoreKit 2 plus App Store Server Notifications), and crash and analytics tooling.</li><li>None of this is required to develop or preview. Native data can stay on-device (SwiftData) until you add sync.</li></ul>
+<h3>Ready for Android later</h3><ul><li>The data model has no Apple-specific parts. Usage is stored as hours per app per month, with a source field. A future Android companion using UsageStatsManager can write the same shape. Google integration isn't built.</li></ul>
+<h3>Install on iPad or iPhone</h3><ol><li>Open this site in <b>Safari</b>.</li><li>Tap the <b>Share</b> button (a square with an arrow pointing up). On iPad it's at the top right. On iPhone, tap ⋯ first if you don't see it.</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Leave <b>Open as Web App</b> on if you see it, then tap <b>Add</b>.</li><li>Open SUBSCRIPTION from the Home Screen. Do your setup or <b>Import backup</b> there, because data you entered in a Safari tab doesn't carry over to the Home Screen app.</li></ol>
+<h3>Not part of this web app</h3><ul><li>Apple Screen Time isn't connected and can't be from a website. That comes with the separate native iOS companion app. Usage here is always entered by you and labelled "Manual".</li></ul>
+<h3>Privacy</h3><ul><li>Screen Time is only requested with a clear explanation, and only for apps the user picks.</li><li>Only hours per app are kept, never content or browsing.</li><li>Everything can be exported or deleted from Settings.</li></ul></div>`}
+
+/* ---------- after-render wiring ---------- */
+let ro;function after(){if(S.view==='dashboard'){drawScatter();ro?.disconnect();const sv=$('#scatter');if(sv){ro=new ResizeObserver(drawScatter);ro.observe(sv)}}}
+
+document.addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t)return;const d=t.dataset;
+  if('add' in d)openForm();else if('sample' in d)loadSample();else if('clearsample' in d){S.subs.filter(s=>s.sample).forEach(s=>delSub(s.id));toast('Sample data removed')}
+  else if(d.filter){S.filter=d.filter;render(true)}else if(d.open)openSheet(d.open)
+  else if(d.cal){S.calM=new Date(S.calM.getFullYear(),S.calM.getMonth()+ +d.cal,1);render(true)}
+  else if(d.remday){const n=+d.remday,cur=S.set.reminderDays;saveSet({reminderDays:cur.includes(n)?cur.filter(x=>x!==n):[...cur,n].sort((a,b)=>b-a)})}
+  else if('ics' in d)exportIcs();else if(d.q!=null&&t.closest('.chips')){const i=+d.q;S.chat.push({r:'u',t:QS[i]},{r:'a',t:localAnswer(i)});render(true);$('#chat')?.lastElementChild?.scrollIntoView({block:'nearest'})}
+  else if('close' in d)closeOv();else if(d.utab){S.uTab=d.utab;render(true)}else if(d.rank){S.rank=d.rank;render(true)}else if('review' in d){ask(REVIEW)}
+});
+document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;const pos=e.target.selectionStart;render(true);const q=$('#q');q.focus();q.setSelectionRange(pos,pos)}});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.usage){const s=S.subs.find(x=>x.id===t.dataset.usage);if(!s)return;const v=t.value.trim();const u={...(s.usage||{})};if(v==='')delete u[S.usageM];else{const n=Math.max(0,+v);if(isNaN(n))return;u[S.usageM]=n}saveSub({...s,usage:u,usageSource:'manual'});}
+  else if(t.id==='usageM'){S.usageM=t.value;render(true)}
+  else if(t.id==='logSub'){S.logSub=t.value;render(true)}
+  else if(t.id==='qlS'){S.logSub=t.value}
+  else if(t.dataset.day){const s=S.subs.find(x=>x.id===S.logSub);if(!s)return;const v=t.value.trim(),L={...(s.log||{})};if(v==='')delete L[t.dataset.day];else{const n=+v;if(isNaN(n)||n<0||n>24){toast('Enter between 0 and 24 hours');return}L[t.dataset.day]={h:n,src:'manual'}}saveSub({...s,log:L})}});
+document.addEventListener('submit',e=>{if(e.target.id==='askF'){e.preventDefault();const v=$('#askI').value.trim();if(v){ask(v)}}
+  else if(e.target.id==='qlF'){e.preventDefault();const s=S.subs.find(x=>x.id===$('#qlS').value),dt=$('#qlD').value,h=$('#qlH').value.trim();
+    if(!s||!pd(dt))return toast('Pick a subscription and date');if(dt>ymd(today()))return toast('You can\'t log future days');const n=+h;if(h===''||isNaN(n)||n<0||n>24)return toast('Enter between 0 and 24 hours');
+    S.logSub=s.id;if(dt.slice(0,7)!==S.usageM)S.usageM=dt.slice(0,7);document.activeElement?.blur();if(saveSub({...s,log:{...(s.log||{}),[dt]:{h:n,src:'manual'}}})){render(true);toast(`Logged ${hrs(n)} for ${s.name} on ${fd(pd(dt))}`)}}});
+$('#gear').onclick=openSettings;
+document.querySelectorAll('.ov').forEach(o=>o.addEventListener('click',e=>{if(e.target===o&&o.id!=='onbOv')closeOv()}));
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#onbOv').hidden)closeOv()});
+function closeOv(){$('#formOv').hidden=true;$('#sheetOv').hidden=true;if(S.set.onboarded||S.mode!=='cloud')$('#onbOv').hidden=true;editId=null}
+
+/* ---------- form ---------- */
+let editId=null;const F=['name','company','price','currency','freq','status','next','start','expires','category','app','rem','url','notes'];
+$('#appList').innerHTML=APPS.map(a=>`<option value="${a}">`).join('');
+function fillSelects(){$('#f_currency').innerHTML=CURS.map(c=>`<option>${c}</option>`).join('');const cats=[...new Set([...S.set.categories,'Other'])];$('#f_category').innerHTML=cats.map(c=>`<option>${esc(c)}</option>`).join('')}
+function openForm(id){fillSelects();editId=id||null;const s=S.subs.find(x=>x.id===id)||{currency:S.set.currency,freq:'monthly',status:'active',category:S.set.categories[0]||'Other'};
+  const m={name:s.name,company:s.company,price:s.price,currency:s.currency,freq:s.freq,status:s.status,next:s.next,start:s.start,expires:s.expires,category:s.category,app:s.app,rem:Array.isArray(s.reminders)?s.reminders.join(', '):'',url:s.manageUrl,notes:s.notes};
+  for(const k of F){const el=$('#f_'+k);el.value=m[k]??'';if(k==='category'&&m[k]&&![...el.options].some(o=>o.value===m[k]))el.insertAdjacentHTML('beforeend',`<option>${esc(m[k])}</option>`),el.value=m[k]}
+  $('#formTitle').textContent=id?'Edit subscription':'Add subscription';$('#formErr').textContent='';$('#sheetOv').hidden=true;$('#formOv').hidden=false;$('#f_name').focus()}
+$('#subForm').addEventListener('submit',e=>{e.preventDefault();const v=k=>$('#f_'+k).value.trim();
+  if(!v('name'))return $('#formErr').textContent='Please add a name.';if(v('price')===''||isNaN(+v('price'))||+v('price')<0)return $('#formErr').textContent='Please add a valid price.';if(!pd(v('next')))return $('#formErr').textContent='Please choose the next payment date.';
+  if(v('url')&&!/^https:\/\//.test(v('url')))return $('#formErr').textContent='The manage link must start with https://';
+  const rem=v('rem')?v('rem').split(/[,\s]+/).map(Number).filter(n=>n>=0&&n<=60&&Number.isInteger(n)):null;
+  const old=S.subs.find(x=>x.id===editId);const now=ymd(today());
+  const s={...(old||{id:uid(),created:now,history:[{d:now,type:'created',text:'Added'}],usage:{}}),name:v('name'),company:v('company'),price:+v('price'),currency:v('currency'),freq:v('freq'),status:v('status'),next:v('next'),start:v('start'),expires:v('expires'),category:v('category'),app:v('app'),reminders:rem&&rem.length?rem:null,manageUrl:v('url'),notes:v('notes')};
+  const hist=[...(s.history||[])];if(old){const ch=[];if(old.price!=s.price||old.currency!==s.currency)ch.push(`price ${fmt(+old.price,old.currency)} → ${fmt(s.price,s.currency)}`);if(old.freq!==s.freq)ch.push(`billing ${old.freq} → ${s.freq}`);if(old.next!==s.next)ch.push(`next payment → ${s.next}`);if(ch.length)hist.push({d:now,type:'edit',text:'Changed '+ch.join(', ')});if(old.status!==s.status)hist.push({d:now,type:'status',from:old.status,to:s.status,text:`Status ${old.status} → ${s.status}`})}
+  s.history=hist;delete s.sample;if(saveSub(s)){closeOv();toast(old?'Saved':'Subscription added')}});
+
+/* ---------- detail sheet ---------- */
+function openSheet(id){const s=S.subs.find(x=>x.id===id);if(!s)return;const x=metrics(s),d=nextDue(s);
+  $('#sheet').innerHTML=`<header><div style="display:flex;gap:12px;align-items:center">${av(s)}<div><h3>${esc(s.name)}</h3><span class="small mute">${esc(s.company||'')}</span></div></div><button class="ghost" data-close>Close</button></header>
+  <div>${chip(s.status)} ${s.sample?'<span class="chip">Sample</span>':''}</div>
+  <div class="kpis" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:14px">
+   <div class="card"><span class="small mute">Price</span><b>${esc(fmt(+s.price,s.currency))}</b><span class="small mute">per ${FREQ[s.freq]}</span></div>
+   <div class="card"><span class="small mute">Monthly cost</span><b>${fmt(x.mc)}</b><span class="small mute">${fmt(x.annual)} a year</span></div>
+   <div class="card"><span class="small mute">This month</span><b>${x.has?hrs(x.h):'—'}</b><span class="small mute">${x.has?Math.round(x.avg)+' min/day · '+x.freq:'no usage logged'}</span></div>
+   <div class="card"><span class="small mute">Cost per hour</span><b style="${x.value==='low'||x.value==='unused'?'color:var(--acc)':''}">${x.value==='unused'?'Unused':fmt(x.cph)}</b><span class="small mute">${{good:'Good value',fair:'Fair value',low:'Low value',unused:'No use this month',none:'Needs usage data'}[x.value]}</span></div>
+  </div>
+  <table style="margin-top:12px"><tbody>
+   <tr><td class="mute">Usage vs ${esc(x.cl)}</td><td>${x.has?hrs(x.h):'—'} vs ${x.c.has?hrs(x.c.h):'no data'} ${srcB(x.u)}</td></tr><tr><td class="mute">Next payment</td><td>${d?fd(d):'—'}</td></tr><tr><td class="mute">Started</td><td>${fd(pd(s.start))}</td></tr><tr><td class="mute">Expires</td><td>${fd(pd(s.expires))}</td></tr>
+   <tr><td class="mute">Category</td><td>${esc(s.category||'—')}</td></tr><tr><td class="mute">Associated app</td><td>${esc(s.app||'—')}</td></tr>
+   <tr><td class="mute">Reminders</td><td>${remDays(s).join(', ')} days before${Array.isArray(s.reminders)&&s.reminders.length?'':' (default)'}</td></tr>
+   ${s.notes?`<tr><td class="mute">Notes</td><td>${esc(s.notes)}</td></tr>`:''}
+  </tbody></table>
+  ${s.manageUrl&&/^https:\/\//.test(s.manageUrl)?`<p><a href="${esc(s.manageUrl)}" target="_blank" rel="noopener">Open the manage / cancel page</a> <span class="small mute">(the provider handles cancellation, this app doesn't)</span></p>`:''}
+  <div class="acts">
+   <button class="pri" id="sEdit">Edit</button>
+   ${s.status==='paused'?'<button id="sResume">Resume</button>':s.status!=='cancelled'?'<button id="sPause">Pause</button>':'<button id="sResume">Reactivate</button>'}
+   ${s.status!=='cancelled'?'<button id="sCancel">Mark as cancelled</button>':''}
+   <button class="ghost" id="sDel" style="color:var(--acc)">Delete</button>
+  </div>
+  <div id="confirm"></div>
+  <h3 style="margin-top:22px">History</h3>
+  <div class="list" style="margin-top:8px">${[...(s.history||[])].reverse().map(h=>`<div class="small"><b>${fd(pd(h.d))}</b> · ${esc(h.text||h.type)}</div>`).join('')||'<span class="mute small">No history yet.</span>'}</div>`;
+  $('#sheetOv').hidden=false;
+  const setSt=to=>{const now=ymd(today());const n={...s,status:to,history:[...(s.history||[]),{d:now,type:'status',from:s.status,to,text:{paused:'Paused',cancelled:'Marked as cancelled',active:'Resumed'}[to]||to}]};delete n.sample;if(saveSub(n))openSheet(id)};
+  $('#sEdit').onclick=()=>openForm(id);$('#sPause')&&($('#sPause').onclick=()=>setSt('paused'));$('#sResume')&&($('#sResume').onclick=()=>setSt('active'));$('#sCancel')&&($('#sCancel').onclick=()=>setSt('cancelled'));
+  $('#sDel').onclick=()=>{$('#confirm').innerHTML=`<div class="card" style="margin-top:12px;border-color:var(--acc)"><p style="margin-top:0">Delete <b>${esc(s.name)}</b> and its history and usage? This can't be undone. To keep the record, use "Mark as cancelled" instead.</p><div class="acts"><button class="pri" id="cYes">Delete permanently</button><button class="ghost" id="cNo">Keep it</button></div></div>`;$('#cYes').onclick=()=>{delSub(id);closeOv();toast('Deleted')};$('#cNo').onclick=()=>$('#confirm').innerHTML=''}}
+
+/* ---------- settings ---------- */
+function openSettings(){const st=S.set;const others=[...new Set(S.subs.map(s=>s.currency).filter(c=>c&&c!==st.currency))];
+  $('#sheet').innerHTML=`<header><h3>Settings</h3><button class="ghost" data-close>Close</button></header>
+  <div class="f2"><label>Preferred currency<select id="sCur">${CURS.map(c=>`<option ${c===st.currency?'selected':''}>${c}</option>`).join('')}</select></label><div></div>
+   <label>"Good value" up to (per hour)<input id="sGood" type="number" min="0" step="0.1" value="${esc(st.good)}"></label><label>"Low value" above (per hour)<input id="sLow" type="number" min="0" step="0.1" value="${esc(st.low)}"></label></div>
+  ${others.length?`<h3 style="margin-top:18px">Exchange rates</h3><p class="small mute">Rates you set by hand, used to include other currencies in your totals. This app doesn't fetch live rates.</p><div class="f2">${others.map(c=>`<label>1 ${esc(c)} = ? ${esc(st.currency)}<input type="number" min="0" step="any" data-rate="${esc(c)}" value="${esc(st.rates?.[c]??'')}"></label>`).join('')}</div>`:''}
+  <h3 style="margin-top:18px">Categories</h3><div class="seg" id="sCats">${[...new Set([...CATS,...st.categories])].map(c=>`<button type="button" data-cat="${esc(c)}" aria-pressed="${st.categories.includes(c)}">${esc(c)}</button>`).join('')}</div>
+  <div class="acts"><button class="pri" id="sSave">Save settings</button></div>
+  <h3 style="margin-top:22px">Your data</h3><p class="small mute">Saved only on this device, inside this app. Nothing is sent to a server. On iPad and iPhone the Home Screen app keeps its own storage, separate from Safari tabs. Deleting the app from the Home Screen or clearing website data in iOS Settings erases it, so export a backup regularly.</p>
+  <p class="small"><b>Last backup:</b> ${st.lastBackup?fd(pd(st.lastBackup)):'never'} · <b>${S.subs.length}</b> subscription${S.subs.length===1?'':'s'} stored${navigator.storage?.persisted?' · <span id="persist" class="mute"></span>':''}</p>
+  <div class="acts"><button id="sCsv" ${S.dl?'':'disabled'}>Export CSV</button><button id="sJson" ${S.dl?'':'disabled'}>Export JSON backup</button><label class="btn" for="sImp" tabindex="0">Import backup</label><input type="file" id="sImp" accept=".json,application/json" hidden><button class="ghost" id="sOnb">Run onboarding again</button><button class="ghost" id="sWipe" style="color:var(--acc)">Delete all my data</button></div><div id="confirm"></div>`;
+  $('#sheetOv').hidden=false;
+  navigator.storage?.persisted?.().then(p=>{const el=$('#persist');if(el)el.textContent=p?'protected from automatic clean-up':'storage not marked persistent'}).catch(()=>{});
+  $('#sCats').onclick=e=>{const b=e.target.closest('[data-cat]');if(b)b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')};
+  $('#sSave').onclick=()=>{const rates={...st.rates};document.querySelectorAll('[data-rate]').forEach(i=>{const v=+i.value;if(v>0)rates[i.dataset.rate]=v;else delete rates[i.dataset.rate]});
+    const cats=[...document.querySelectorAll('#sCats [aria-pressed=true]')].map(b=>b.dataset.cat);const cur=$('#sCur').value;let g=+$('#sGood').value,l=+$('#sLow').value;
+    if(cur!==st.currency&&g===st.good&&l===st.low){g=SCALE[cur]*1;l=SCALE[cur]*5}
+    if(saveSet({currency:cur,good:g,low:Math.max(l,g),rates:cur!==st.currency?{}:rates,categories:cats.length?cats:['Other']})){closeOv();toast(cur!==st.currency?'Saved. Set exchange rates again for the new currency.':'Settings saved')}};
+  $('#sCsv').onclick=exportCsv;$('#sJson').onclick=async()=>{const ok=await save('subscription-backup-'+ymd(today())+'.json',JSON.stringify({format:'subscription-backup',version:1,exportedAt:new Date().toISOString(),settings:S.set,subscriptions:S.subs},null,2));if(ok){saveSet({lastBackup:ymd(today())});openSettings()}};$('#sImp').onchange=importFile;
+  $('#sOnb').onclick=()=>{closeOv();startOnb()};
+  $('#sWipe').onclick=()=>{$('#confirm').innerHTML=`<div class="card" style="margin-top:12px;border-color:var(--acc)"><p style="margin-top:0">Delete all ${S.subs.length} subscriptions, their usage and your settings? This can't be undone.</p><div class="acts"><button class="pri" id="cYes">Delete everything</button><button class="ghost" id="cNo">Cancel</button></div></div>`;$('#cNo').onclick=()=>$('#confirm').innerHTML='';
+    $('#cYes').onclick=()=>{[...S.subs].forEach(s=>delSub(s.id));write(SETP(),null);S.set={...DEF};closeOv();toast('All data deleted');startOnb()}}}
+
+/* ---------- import a backup (also used to move data from the claude.ai version) ---------- */
+async function importFile(e){const f=e.target.files?.[0];e.target.value='';if(!f)return;let d;
+  try{d=JSON.parse(await f.text())}catch{return toast('That file is not a valid JSON backup')}
+  const subs=Array.isArray(d?.subscriptions)?d.subscriptions:Array.isArray(d)?d:null;
+  if(!subs)return toast('No subscriptions found in that file');
+  const clean=subs.filter(x=>x&&typeof x==='object'&&typeof x.name==='string'&&x.name.trim()).map(x=>({...x,id:typeof x.id==='string'&&x.id?x.id:uid(),usage:x.usage&&typeof x.usage==='object'?x.usage:{},log:x.log&&typeof x.log==='object'?x.log:{},history:Array.isArray(x.history)?x.history:[]}));
+  const box=!$('#onbOv').hidden?$('#onb #confirm'):$('#sheet #confirm');if(!box)return;const same=clean.filter(x=>S.subs.some(y=>y.id===x.id)).length;
+  box.innerHTML=`<div class="card" style="margin-top:12px;border-color:var(--acc)"><p style="margin-top:0">Import <b>${clean.length}</b> subscription${clean.length===1?'':'s'}${d.settings?' and settings':''} from <b>${esc(f.name)}</b>?</p>
+   <p class="small mute">${same?`${same} already exist here (same ID) and will be replaced by the backup's version. `:''}Subscriptions that are only on this device are kept.${d.settings?' Your settings (currency, categories, reminders, rates) will be replaced by the backup\'s.':''}</p>
+   <div class="acts"><button class="pri" id="cYes">Import</button><button class="ghost" id="cNo">Cancel</button></div></div>`;
+  box.querySelector('#cNo').onclick=()=>box.innerHTML='';
+  box.querySelector('#cYes').onclick=()=>{for(const x of clean){const i=S.subs.findIndex(y=>y.id===x.id);if(i>=0)S.subs[i]=x;else S.subs.push(x)}
+    if(d.settings&&typeof d.settings==='object')S.set={...DEF,...d.settings,onboarded:true};else S.set={...S.set,onboarded:true};
+    persistNow();closeOv();$('#onbOv').hidden=true;render(true);toast(`Imported ${clean.length} subscription${clean.length===1?'':'s'}`)}}
+
+/* ---------- exports ---------- */
+async function save(filename,data){try{await S.dl.save({filename,data});return true}catch(e){if(e?.name!=='AbortError')toast('Could not export: '+(e?.message||'error'));return false}}
+const isAppleTouch=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+S.dl={save:async({filename,data})=>{const type=filename.endsWith('.ics')?'text/calendar':filename.endsWith('.csv')?'text/csv':'application/json';const file=new File([data],filename,{type});
+  if(isAppleTouch&&navigator.canShare?.({files:[file]})){await navigator.share({files:[file]});return}
+  const url=URL.createObjectURL(file),a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000)}};
+function exportCsv(){const cols=['name','company','price','currency','freq','status','next','start','expires','category','app','notes'];const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  save('subscriptions.csv',[cols.concat(['monthly_cost_'+S.set.currency,'hours_'+CM,'cost_per_hour']).join(','),...S.subs.map(s=>{const x=metrics(s);return cols.map(c=>q(s[c])).concat([x.mc?.toFixed(2)??'',x.has?x.h:'',x.cph?.toFixed(2)??'']).join(',')})].join('\n'))}
+function exportIcs(){const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//SUBSCRIPTION//Renewals//EN','CALSCALE:GREGORIAN'];const st=ymd(new Date()).replace(/-/g,'')+'T000000Z';const ie=t=>String(t||'').replace(/[\\;,]/g,m=>'\\'+m).replace(/\n/g,'\\n');let n=0;
+  for(const s of S.subs){const d=nextDue(s);if(!d)continue;n++;const ds=ymd(d).replace(/-/g,''),de=new Date(d);de.setDate(de.getDate()+1);
+    const rr={weekly:'FREQ=WEEKLY',monthly:'FREQ=MONTHLY',quarterly:'FREQ=MONTHLY;INTERVAL=3',yearly:'FREQ=YEARLY'}[s.freq]+(s.expires?';UNTIL='+s.expires.replace(/-/g,''):'');
+    L.push('BEGIN:VEVENT','UID:'+s.id+'@subscription.app','DTSTAMP:'+st,'DTSTART;VALUE=DATE:'+ds,'DTEND;VALUE=DATE:'+ymd(de).replace(/-/g,''),'RRULE:'+rr,'SUMMARY:'+ie(`${s.name} renews: ${fmt(+s.price,s.currency)}`),'DESCRIPTION:'+ie(`${s.name} (${s.company||''}) renews today.${s.manageUrl?' Manage: '+s.manageUrl:''}`));
+    for(const r of remDays(s))L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+ie(r===0?`${s.name} renews today`:`${s.name} renews in ${r} day${r===1?'':'s'}`),r===0?'TRIGGER:PT9H':'TRIGGER:-PT'+(r*24-9)+'H','END:VALARM');
+    L.push('END:VEVENT')}
+  L.push('END:VCALENDAR');if(!n)return toast('No upcoming renewals to add');save('subscription-renewals.ics',L.join('\r\n'))}
+
+/* ---------- sample data ---------- */
+function loadSample(){if(S.mode==='connecting')return toast('Still connecting…');const t=today(),d=n=>{const x=new Date(t);x.setDate(x.getDate()+n);return ymd(x)},m=k=>mkey(new Date(t.getFullYear(),t.getMonth()-k,1));
+  const k=S.set.currency,sc=SCALE[k]||1,p=v=>Math.round(v*sc*100)/100;
+  const spread=(tot,mk,nd,seed)=>{let z=seed;const r=()=>(z=(z*16807)%2147483647)/2147483647;const w=[];for(let i=0;i<nd;i++){const x=r();w.push(x<.35?0:x)}const sw=w.reduce((a,b)=>a+b,0)||1;const o={};w.forEach((x,i)=>{o[mk+'-'+pad(i+1)]={h:Math.round(tot*x/sw*4)/4,src:'manual'}});return o};
+  const pm=new Date(t.getFullYear(),t.getMonth()-1,1);
+  const mk=(name,company,price,freq,next,cat,app,u,extra={})=>{const seed=[...name].reduce((a,c)=>a*31+c.charCodeAt(0),7)%2147483646+1;
+    const log=u.length?{...spread(u[1],m(1),dim(pm.getFullYear(),pm.getMonth()+1),seed),...spread(u[0],m(0),t.getDate(),seed+99)}:{};
+    return {id:uid(),sample:true,name,company,price:p(price),currency:k,freq,status:'active',next:d(next),start:d(-400),expires:'',category:cat,app,manageUrl:'',notes:'',reminders:null,created:ymd(t),history:[{d:ymd(t),type:'created',text:'Added (sample)'}],log,usage:Object.fromEntries(u.map((h,i)=>[m(i),h]).filter((x,i)=>i>=2&&x[1]!=null)),...extra}};
+  [mk('Netflix','Netflix',15.49,'monthly',3,'Streaming','Netflix',[2,6,9,11],{manageUrl:'https://www.netflix.com/account'}),
+   mk('Spotify Premium','Spotify',11.99,'monthly',12,'Music','Spotify',[34,52,48,50],{manageUrl:'https://www.spotify.com/account'}),
+   mk('YouTube Premium','Google',13.99,'monthly',7,'Video','YouTube',[16,18,25,20]),
+   mk('iCloud+ 200 GB','Apple',2.99,'monthly',1,'Cloud storage','iCloud',[],{manageUrl:'https://apps.apple.com/account/subscriptions',notes:'Storage, not app time. Usage hours don\'t apply.'}),
+   mk('Disney+','Disney',13.99,'monthly',19,'Streaming','Disney+',[0,1,4,3]),
+   mk('Apple Music','Apple',10.99,'monthly',24,'Music','Apple Music',[1.5,2,1,3],{manageUrl:'https://apps.apple.com/account/subscriptions'}),
+   mk('ChatGPT Plus','OpenAI',20,'monthly',9,'AI tools','ChatGPT',[11,16,12,9]),
+   mk('Duolingo Super','Duolingo',59.99,'yearly',58,'Education','Duolingo',[3,5,6,8],{status:'paused',history:[{d:ymd(t),type:'created',text:'Added (sample)'},{d:ymd(t),type:'status',from:'active',to:'paused',text:'Paused'}]})
+  ].forEach(s=>{S.subs.push(s);const{id,...r}=s;write(SUBS()+'/'+id,r)});render(true);toast('Sample subscriptions added. They\'re labelled "Sample" and you can remove them anytime.')}
+
+/* ---------- onboarding ---------- */
+let ob={step:0,currency:'USD',cats:CATS.slice(0,8),sample:true};
+function startOnb(){ob={step:0,currency:S.set.currency||'USD',cats:[...S.set.categories],sample:!S.subs.length};drawOnb();$('#onbOv').hidden=false}
+function drawOnb(){const st=ob.step,dots=`<div style="display:flex;gap:6px;margin-bottom:18px">${[0,1,2,3].map(i=>`<span style="height:6px;flex:1;border-radius:3px;background:${i<=st?'var(--acc)':'var(--line)'}"></span>`).join('')}</div>`;
+  const body=[
+   `<h2>Know what every subscription is really worth.</h2><p class="mute">See what you spend, how much you actually use each service, and what's about to renew.</p>
+    <div class="card" style="margin:14px 0"><b>Your account</b><p class="small mute" style="margin:6px 0 0">Your data is saved privately on this device. There's no sign-up in this version. Sign in with Apple and sync between devices come later. <b>Moving from the claude.ai version?</b> Export a JSON backup there, then choose Import backup below.</p><p style="margin:10px 0 0"><label class="btn" for="oImp" tabindex="0">Import backup</label><input type="file" id="oImp" accept=".json,application/json" hidden><span id="confirm"></span></p></div>`,
+   `<h2>Your currency</h2><p class="mute">Totals and cost per hour are shown in this currency.</p><label>Preferred currency<select id="oCur">${CURS.map(c=>`<option ${c===ob.currency?'selected':''}>${c}</option>`).join('')}</select></label>`,
+   `<h2>What do you subscribe to?</h2><p class="mute">Pick the categories you use. You can change them later.</p><div class="seg" id="oCats">${CATS.map(c=>`<button type="button" data-ocat="${esc(c)}" aria-pressed="${ob.cats.includes(c)}">${esc(c)}</button>`).join('')}</div>`,
+   `<h2>Screen Time</h2><p>To compare cost with real use, the iPhone app can ask for <b>Screen Time</b> permission through Apple's Family Controls. You choose which apps it can see, and it only reads usage time, never content. You can turn it off anytime in iOS Settings.</p>
+    <div class="card" style="margin:12px 0"><b>On the web</b><p class="small mute" style="margin:6px 0 0">Browsers can't access Screen Time, so there's no connect button here. You'll enter hours yourself on the Usage tab, and everything works with those numbers. If you later deny permission in the iPhone app, manual entry keeps working the same way.</p></div>
+    ${!S.subs.length?`<label style="flex-direction:row;display:flex;gap:10px;align-items:center;color:var(--ink)"><input type="checkbox" id="oSample" style="width:22px;min-height:22px" ${ob.sample?'checked':''}> Start with sample subscriptions (labelled, removable)</label>`:''}`][st];
+  $('#onb').innerHTML=dots+body+`<div class="acts" style="justify-content:space-between">${st?'<button class="ghost" id="oBack">Back</button>':'<span></span>'}<button class="pri" id="oNext">${st===3?'Start using SUBSCRIPTION':'Continue'}</button></div>`;
+  $('#oCats')&&($('#oCats').onclick=e=>{const b=e.target.closest('[data-ocat]');if(!b)return;const c=b.dataset.ocat;ob.cats=ob.cats.includes(c)?ob.cats.filter(x=>x!==c):[...ob.cats,c];b.setAttribute('aria-pressed',ob.cats.includes(c))});
+  $('#oBack')&&($('#oBack').onclick=()=>{grab();ob.step--;drawOnb()});
+  $('#oNext').onclick=()=>{grab();if(st<3){ob.step++;drawOnb();return}
+    const cur=ob.currency;const patch={currency:cur,categories:ob.cats.length?ob.cats:['Other'],onboarded:true,screenTime:'manual'};if(cur!==S.set.currency||!S.set.onboarded){patch.good=SCALE[cur];patch.low=SCALE[cur]*5;patch.rates={}}
+    if(S.mode==='connecting')return toast('Still connecting…');saveSet(patch);$('#onbOv').hidden=true;if(ob.sample&&!S.subs.length)loadSample()}}
+function grab(){if($('#oCur'))ob.currency=$('#oCur').value;if($('#oSample'))ob.sample=$('#oSample').checked}
+
+/* ---------- boot ---------- */
+const hadData=loadLocal();
+route();
+if(!S.set.onboarded)startOnb();
+navigator.storage?.persist?.().catch(()=>{});
+document.addEventListener('change',e=>{if(e.target.id==='oImp')importFile(e)});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('label.btn')){e.preventDefault();e.target.click()}});
+
+/* Install guidance. iOS has no install prompt API, so we show the real steps. */
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+let deferredPrompt=null;
+function dismissed(){try{return localStorage.getItem('subscription.installHint')==='hide'}catch{return false}}
+function hideInstall(){$('#install').hidden=true;try{localStorage.setItem('subscription.installHint','hide')}catch{}}
+function showInstall(){if(standalone||dismissed())return;const el=$('#install');
+  if(deferredPrompt){el.innerHTML='<div style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"><span><b>Install SUBSCRIPTION</b> as an app on this device.</span><span><button class="pri" id="instBtn">Install</button> <button class="ghost" id="instX">Not now</button></span></div>';
+    $('#instBtn').onclick=async()=>{deferredPrompt.prompt();await deferredPrompt.userChoice.catch(()=>{});deferredPrompt=null;el.hidden=true};}
+  else if(isAppleTouch){el.innerHTML='<b>Add SUBSCRIPTION to your Home Screen</b><ol><li>Tap <b>Share</b> (square with an up arrow) in Safari\'s toolbar.</li><li>Choose <b>Add to Home Screen</b>.</li><li>Keep <b>Open as Web App</b> on, then tap <b>Add</b>.</li></ol><p class="small mute" style="margin:0 0 10px">Then open it from the Home Screen. It keeps its own data, separate from this Safari tab, so add your subscriptions there.</p><button class="ghost" id="instX">Got it</button>';}
+  else return;
+  el.hidden=false;$('#instX').onclick=hideInstall}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;showInstall()});
+addEventListener('appinstalled',()=>{$('#install').hidden=true});
+setTimeout(()=>{if(!$('#onbOv').hidden){const t=setInterval(()=>{if($('#onbOv').hidden){clearInterval(t);showInstall()}},800)}else showInstall()},1200);
+
+/* Service worker: offline app shell + safe updates (data is never in the SW cache). */
+let updating=false;
+if('serviceWorker' in navigator&&location.protocol!=='file:'){
+  addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('sw.js',{scope:'./'});
+    const offer=w=>{if(!w||!navigator.serviceWorker.controller)return;$('#update').hidden=false;$('#updNow').onclick=()=>{persistNow();updating=true;w.postMessage('skipWaiting')};$('#updLater').onclick=()=>$('#update').hidden=true};
+    if(reg.waiting)offer(reg.waiting);
+    reg.addEventListener('updatefound',()=>{const w=reg.installing;w?.addEventListener('statechange',()=>{if(w.state==='installed')offer(w)})});
+    navigator.serviceWorker.addEventListener('controllerchange',()=>{if(updating){updating=false;location.reload()}});
+    setInterval(()=>reg.update().catch(()=>{}),60*60*1000);
+  }catch(e){console.warn('Service worker not registered',e)}});
+}
+}
+</script>
+</body>
+</html>
